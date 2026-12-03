@@ -88,6 +88,7 @@ export function FicheView({ fiche, theme, resolve, isFavorite, onToggleFavorite,
           {fiche.comparisons?.map((c, k) => (
             <div key={k} className="panel compare-panel">
               <h2 className="cmp-title"><span className="label">Comparer</span> {inline(c.title)}</h2>
+              {c.data && <div className="cmp-data"><div className="cmp-data-label">Les données</div><Code code={c.data} /></div>}
               <div className="cmp-scroll">
                 <table className="cmp">
                   <thead><tr>{c.headers.map((h, i) => <th key={i}>{inline(h)}</th>)}</tr></thead>

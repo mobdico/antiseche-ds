@@ -202,6 +202,8 @@ export interface Fiche {
 
 export interface Comparison {
   title: string;
+  /** les données de départ, affichées au-dessus du tableau (code Python commenté) */
+  data?: string;
   /** en-têtes : la 1re colonne nomme le critère comparé */
   headers: string[];
   rows: string[][];

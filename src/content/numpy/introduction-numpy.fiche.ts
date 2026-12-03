@@ -198,20 +198,35 @@ a[1:4].copy()     # copie explicite`,
     note: 'L’axe indiqué est celui qui **disparaît** du résultat.',
   },
   comparisons: [{
-    title: 'Je veux… → quel axe ? (a = notes : 4 élèves × 3 matières)',
-    headers: ['Je veux…', 'Code', 'Résultat'],
+    title: 'Je veux… → quel axe ?',
+    data: `# colonnes : maths, physique, info
+a = np.array([
+    [12, 15,  9],  # ligne 0 : Alice
+    [ 8, 11, 14],  # ligne 1 : Bruno
+    [17, 13, 10],  # ligne 2 : Chloé
+    [10, 16, 12],  # ligne 3 : David
+])
+
+a >= 10   # True si note ≥ 10
+#  maths  physique  info
+# [True,  True,  False]  Alice
+# [False, True,  True ]  Bruno
+# [True,  True,  True ]  Chloé
+# [True,  True,  True ]  David`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['la moyenne de **chaque matière**', '`a.mean(axis=0)`', '`[11.75, 13.75, 11.25]` : 3 valeurs, une par colonne'],
-      ['le total de **chaque élève**', '`a.sum(axis=1)`', '`[36, 33, 40, 38]` : 4 valeurs, une par ligne'],
-      ['la meilleure note de chaque matière', '`a.max(axis=0)`', '`[17, 16, 14]`'],
-      ['**qui** a la meilleure note dans chaque matière', '`a.argmax(axis=0)`', '`[2, 3, 1]` : numéros d’élèves'],
-      ['combien d’élèves ont la moyenne, par matière', '`(a >= 10).sum(axis=0)`', '`[3, 4, 3]`'],
-      ['les élèves qui ont la moyenne **partout**', '`(a >= 10).all(axis=1)`', '`[False, False, True, True]`'],
-      ['la moyenne générale (une seule valeur)', '`a.mean()`', '`12.25` : sans axe, tout est écrasé'],
-      ['l’écart de chaque note à la moyenne de sa matière', '`a - a.mean(axis=0)`', 'shape (4, 3) : la moyenne (3,) est répétée sur chaque ligne'],
-      ['l’écart à la moyenne de **chaque élève**', '`a - a.mean(axis=1, keepdims=True)`', 'shape (4, 3) ; sans `keepdims` : erreur de broadcasting'],
+      ['la moyenne de **chaque matière**', '`a.mean(axis=0)`', '`[11.75, 13.75, 11.25]`', 'on descend chaque colonne : maths = (12 + 8 + 17 + 10) / 4 = 11.75'],
+      ['le total de **chaque élève**', '`a.sum(axis=1)`', '`[36, 33, 40, 38]`', 'on traverse chaque ligne : Alice = 12 + 15 + 9 = 36'],
+      ['la meilleure note de chaque matière', '`a.max(axis=0)`', '`[17, 16, 14]`', 'maths : le plus grand de 12, 8, 17, 10 → 17'],
+      ['**qui** a la meilleure note dans chaque matière', '`a.argmax(axis=0)`', '`[2, 3, 1]`', 'la **position** du maximum : maths → ligne 2 = Chloé, physique → David, info → Bruno'],
+      ['combien d’élèves ont la moyenne, **par matière**', '`(a >= 10).sum(axis=0)`', '`[3, 4, 3]`', 'on compte les True de chaque colonne du masque (True = 1, False = 0) : maths = 1 + 0 + 1 + 1 = 3'],
+      ['combien de matières chaque **élève** a validées', '`(a >= 10).sum(axis=1)`', '`[2, 2, 3, 3]`', 'on compte les True de chaque ligne : Alice = True, True, False → 2'],
+      ['les élèves qui ont la moyenne **partout**', '`(a >= 10).all(axis=1)`', '`[False, False, True, True]`', '`all` = « que des True sur la ligne ? » : Alice a un False (info) → False ; Chloé → True'],
+      ['la moyenne générale de la classe', '`a.mean()`', '`12.25`', 'sans axe : les 12 notes ensemble, (12 + 15 + … + 12) / 12'],
+      ['l’écart de chaque note à la moyenne **de sa matière**', '`a - a.mean(axis=0)`', 'tableau 4 × 3, Alice en maths : `0.25`', '12 − 11.75 = 0.25 ; la ligne des 3 moyennes est soustraite à chaque élève'],
+      ['l’écart à la moyenne **de chaque élève**', '`a - a.mean(axis=1, keepdims=True)`', 'tableau 4 × 3, Alice en maths : `0.0`', 'moyenne d’Alice = 12, donc 12 − 12 = 0. Sans `keepdims=True` : `ValueError` (formes (4, 3) et (4,) incompatibles)'],
     ],
-    conclusion: 'Une valeur **par colonne** (matière) → `axis=0`. Une valeur **par ligne** (élève) → `axis=1`. L’axe indiqué est celui qui **disparaît**.',
+    conclusion: 'Un résultat **par matière** (colonne) → `axis=0`, on descend. Un résultat **par élève** (ligne) → `axis=1`, on traverse. L’axe indiqué est celui qui **disparaît**.',
   }, {
     title: 'Vue ou copie ? (résultat de b[0] = 99 sur a)',
     headers: ['Opération', 'Résultat', '`a` modifié ?'],

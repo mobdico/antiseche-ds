@@ -38,14 +38,17 @@ fin - debut                                 # timedelta  → .days`,
     note: 'Tant qu’une date est un **texte**, on ne peut ni la trier correctement, ni calculer avec : `"10/01/2024" < "9/01/2024"` vaut `True`.',
   },
   comparisons: [{
-    title: 'Je veux… → quel outil ? (d1 = 31/01/2024, d2 = 15/03/2024)',
+    title: 'Je veux… → quel outil ?',
+    data: `from datetime import datetime, timedelta
+d1 = datetime(2024, 1, 31)    # date de commande : 31 janvier 2024
+d2 = datetime(2024, 3, 15)    # date de livraison : 15 mars 2024`,
     headers: ['Je veux…', 'Code', 'Résultat'],
     rows: [
       ['transformer le texte « 31/01/2024 » en date', '`datetime.strptime("31/01/2024", "%d/%m/%Y")`', '`datetime(2024, 1, 31, 0, 0)`'],
       ['lire un texte qui n’est pas une date', '`datetime.strptime("pas une date", "%d/%m/%Y")`', '`ValueError: time data … does not match format`'],
-      ['le nombre de jours entre deux dates', '`(d2 - d1).days`', '`44`'],
-      ['la durée en heures', '`(d2 - d1).total_seconds() / 3600`', '`1056.0`'],
-      ['une échéance à 30 jours', '`d1 + timedelta(days=30)`', '`2024-03-01`'],
+      ['le nombre de jours entre deux dates', '`(d2 - d1).days`', '`44` : 1 jour (31 janv.) + 29 (févr. 2024) + 14 (mars)'],
+      ['la durée en heures', '`(d2 - d1).total_seconds() / 3600`', '`1056.0` = 44 × 24'],
+      ['une échéance à 30 jours', '`d1 + timedelta(days=30)`', '`2024-03-01` : 29 jours de février, puis le 1ᵉʳ mars'],
       ['une échéance à 1 mois', '`timedelta(months=1)`', '`TypeError` : `timedelta` ne connaît pas les mois'],
       ['l’année, le mois', '`d1.year`, `d1.month`', '`2024`, `1`'],
       ['le jour de la semaine', '`d1.weekday()` / `d1.strftime("%A")`', '`2` (lundi = 0) / `"Wednesday"`'],

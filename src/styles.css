@@ -624,3 +624,8 @@ details.nav-notions[open] .chev { transform: rotate(90deg); }
 .err-fiches { margin: 0; font-size: .86rem; color: var(--muted); }
 @media (max-width: 760px) { .err-grid { grid-template-columns: 1fr; } }
 .search-pop .err-badge { margin-top: 2px; }
+
+/* données de départ d'un tableau comparatif */
+.cmp-data { margin: 0 0 14px; }
+.cmp-data-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #64748b); margin-bottom: 6px; }
+.cmp-data pre { overflow-x: auto; }
