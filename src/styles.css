@@ -632,3 +632,6 @@ details.nav-notions[open] .chev { transform: rotate(90deg); }
 @media (max-width: 720px) {
   .cmp-data .code, .mental-panel .code, .deep-panel .code { font-size: 11px; line-height: 1.5; }
 }
+.fiche-data { margin-bottom: 16px; }
+.fiche-data-note { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
+@media (max-width: 720px) { .fiche-data .code, .syntax-panel .code { font-size: 11px; line-height: 1.5; } }

@@ -6,8 +6,8 @@ export default defineFiche({
   title: 'Les listes : indexation, slicing, listes de listes',
   theme: 'python-core',
   tags: ['selection', 'references'],
-  keywords: ['listes', 'indexation', 'slicing', 'liste de listes', 'list', '[]', 'len', 'index', 'indexation négative', '[-1]', 'slicing', '[m:n]', '[::-1]', 'IndexError', 'list index out of range', 'double indexation'],
-  summary: 'Créer une liste, lire un élément par son **index** (positif ou négatif), extraire une tranche, manipuler une liste de listes.',
+  keywords: ['listes', 'indexation', 'slicing', 'liste de listes', 'list', '[]', 'len', 'index', 'indexation négative', '[-1]', 'slicing', '[m:n]', '[::-1]', 'IndexError', 'list index out of range', 'double indexation', 'sort', 'sorted', 'append', 'extend', 'copy', 'deepcopy', 'key=', 'reverse=True', 'index'],
+  summary: 'Sur une classe de 4 élèves : lire un élève par sa **position**, extraire une **tranche**, lire une note dans un tableau (liste de listes), trier, ajouter, copier.',
   concept: `
 - Une **liste** est une collection **ordonnée** d’éléments, définie entre crochets \`[]\` et séparée par des virgules.
 - L’indexation **commence à 0** : le premier élément est à l’index 0, le deuxième à l’index 1, etc.
@@ -15,99 +15,105 @@ export default defineFiche({
 - Le **slicing** \`liste[m:n]\` extrait les éléments de l’index m (**inclus**) à l’index n (**exclu**).
 - Une **liste de listes** regroupe plusieurs lignes de données dans une seule variable, comme un tableau.
 `,
-  syntax: `ma_liste = [1, 2, 3]     # créer une liste
-len(ma_liste)            # longueur
-ma_liste[0]              # 1er élément
-ma_liste[-1]             # dernier élément
-ma_liste[1:3]            # slicing (3 exclu)
-donnees = [ligne_1, ligne_2]   # liste de listes
-donnees[0][-1]           # double indexation`,
-  simulators: traceSims(['indexation', 'liste-de-listes']),
-  pitfalls: [
-    '`liste[len(liste)]` → `IndexError` : le dernier index est `len(liste) - 1`.',
-    'En slicing, une borne trop grande ne provoque **pas** d’erreur (`lettres[1:100]`).',
-    '`liste[1:3]` contient 2 éléments, pas 3.',
-    'Un slicing crée une **nouvelle** liste ; un index simple renvoie l’élément lui-même.',
-  ],
-  takeaways: ['Index de 0 à `len − 1` ; −1 = dernier.', '`[m:n]` : m inclus, n exclu.', '`donnees[ligne][colonne]`.'],
-  mentalModel: {
-    title: 'La règle',
-    code: `# NOUVELLE liste, notes intacte
-classement = sorted(notes, reverse=True)
-# trie notes elle-même → None
-notes.sort()
-# pour modifier sans risque
-copie = notes.copy()
-# ajoute UN article
-panier.append("lait")
-# ajoute CHAQUE article
-panier.extend(["œufs", "sel"])`,
-    note: 'Une méthode qui modifie la liste sur place (`sort`, `append`, `extend`, `reverse`) renvoie `None` : ne jamais réaffecter son résultat.',
-  },
+  data: `eleves = ["Alice", "Bruno", "Chloé", "David"]
+maths = [12, 8, 17, 10]   # même ordre
+
+# une ligne par élève :
+# nom, maths, physique, info
+classe = [
+    ["Alice", 12, 15, 9],
+    ["Bruno", 8, 11, 14],
+    ["Chloé", 17, 13, 10],
+    ["David", 10, 16, 12],
+]`,
+  syntax: `# le 1er et le dernier élève
+eleves[0], eleves[-1]
+# les 2 premiers : liste[début:fin]
+eleves[0:2]           # fin exclue
+# physique de Bruno : [ligne][colonne]
+classe[1][2]          # 11
+# un classement, maths intacte
+sorted(maths, reverse=True)
+# ajouter la note d’une élève
+maths.append(14)
+# travailler sans abîmer l’original
+copie = maths.copy()`,
+  simulators: traceSims(['indexation', 'liste-de-listes', 'liste-modifier']),
   comparisons: [{
-    title: 'Je veux trier… → sort ou sorted ?',
-    data: `# dans l’ordre de saisie
-notes = [12, 8, 17, 10]
-noms = ["alice", "Bruno", "chloé"]
-eleves = [("Ana", 12), ("Bob", 8),
-          ("Chloé", 17)]`,
+    title: 'Je veux lire des élèves → un index ou une tranche ?',
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['un classement des notes, **sans perdre** l’ordre de saisie', '`sorted(notes, reverse=True)`', '`[17, 12, 10, 8]` ; `notes` reste `[12, 8, 17, 10]`', '`sorted` fabrique une **nouvelle** liste'],
-      ['trier la liste **une fois pour toutes**', '`notes.sort()`', '`notes` devient `[8, 10, 12, 17]`', '`.sort()` modifie la liste elle-même et renvoie `None`'],
-      ['garder le résultat de `.sort()`', '`notes = notes.sort()`', '`notes` vaut **`None`** : la liste est perdue', 'on a rangé le `None` renvoyé dans `notes`'],
-      ['trier des prénoms par ordre alphabétique', '`sorted(noms)`', '`["Bruno", "alice", "chloé"]`', 'les **majuscules passent avant** les minuscules'],
-      ['idem, sans tenir compte des majuscules', '`sorted(noms, key=str.lower)`', '`["alice", "Bruno", "chloé"]`', '`key` : chaque nom est comparé en minuscules'],
-      ['classer les élèves **par note**', '`sorted(eleves, key=lambda e: e[1], reverse=True)`', '`[("Chloé", 17), ("Ana", 12), ("Bob", 8)]`', '`e[1]` = la note de chaque paire'],
-      ['trier un tuple', '`(12, 8).sort()`', '`AttributeError: \'tuple\' object has no attribute \'sort\'`', 'un tuple ne se modifie pas : `sorted((12, 8))` → `[8, 12]`'],
+      ['le 1er élève', '`eleves[0]`', '`"Alice"`', 'les positions commencent à **0**'],
+      ['le dernier élève', '`eleves[-1]`', '`"David"`', 'un index négatif part de la fin : −1 = dernier'],
+      ['combien d’élèves', '`len(eleves)`', '`4`', 'positions valides : 0 à 3 (`len − 1`)'],
+      ['le 5ᵉ élève', '`eleves[4]`', '`IndexError: list index out of range`', 'il n’y a pas de position 4'],
+      ['les 2 premiers', '`eleves[0:2]`', '`["Alice", "Bruno"]`', 'de 0 **inclus** à 2 **exclu** : 2 élèves'],
+      ['tous sauf le premier', '`eleves[1:]`', '`["Bruno", "Chloé", "David"]`', 'sans fin : jusqu’au bout'],
+      ['les 2 derniers', '`eleves[-2:]`', '`["Chloé", "David"]`', 'de l’avant-dernier jusqu’au bout'],
+      ['la liste à l’envers', '`eleves[::-1]`', '`["David", "Chloé", "Bruno", "Alice"]`', 'le 3ᵉ nombre est le **pas** : −1 = à reculons'],
+      ['la position de Chloé, pour lire sa note', '`eleves.index("Chloé")` puis `maths[2]`', '`2`, puis `17`', 'les deux listes sont dans le même ordre'],
     ],
-    conclusion: 'Garder l’original → `sorted`. Le remplacer → `.sort()` seul, sans `=`.',
+    conclusion: 'Un **index** donne un élément ; une **tranche** `[début:fin]` donne une nouvelle liste, sans jamais d’erreur si la fin dépasse (`eleves[1:100]` → les 3 derniers).',
   }, {
-    title: 'Je veux ranger des valeurs… → list, tuple ou set ?',
-    data: `villes = ["Paris", "Lyon", "Paris", "Nice"]
-# latitude, longitude
-gps = (48.85, 2.35)
-liste_noire = {"Bob", "Dan"}`,
-    headers: ['Je veux…', 'Outil', 'Résultat', 'Comment on l’obtient'],
+    title: 'Je veux lire dans le tableau classe → [ligne][colonne]',
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['une collection qui **évolue** (un panier, des mesures)', '`list` : `panier.append("lait")`', 'ordre et doublons gardés', 'modifiable, accès par position `panier[0]`'],
-      ['un enregistrement **fixe** : des coordonnées GPS', '`tuple` : `gps[0]`', '`48.85`', '`gps[0] = 0` → `TypeError: \'tuple\' object does not support item assignment` : protégé'],
-      ['les villes **différentes** de mes clients', '`set(villes)`', '`{"Paris", "Lyon", "Nice"}` (3 villes)', 'un set n’a **pas de doublon** ; son ordre n’est pas garanti'],
-      ['savoir si un client est sur la liste noire', '`"Bob" in liste_noire`', '`True`', 'le test d’appartenance est la spécialité du set'],
-      ['le 1ᵉʳ élément d’un set', '`liste_noire[0]`', '`TypeError: \'set\' object is not subscriptable`', 'un set n’a **pas de positions**'],
-      ['une clé de dictionnaire composée : (ville, année)', '`ventes[("Paris", 2024)] = 120`', 'OK', 'avec une liste `["Paris", 2024]` → `TypeError: unhashable type: \'list\'`'],
+      ['toute la fiche de Bruno', '`classe[1]`', '`["Bruno", 8, 11, 14]`', 'un seul indice = une **ligne**, donc une liste'],
+      ['la note de physique de Bruno', '`classe[1][2]`', '`11`', 'ligne 1 (Bruno), puis colonne 2 (nom = 0, maths = 1, **physique = 2**)'],
+      ['la note d’info du dernier élève', '`classe[-1][-1]`', '`12`', 'dernière ligne, dernière colonne'],
+      ['les notes d’Alice, sans son nom', '`classe[0][1:]`', '`[12, 15, 9]`', 'une tranche **dans** la ligne'],
+      ['le nombre d’élèves / d’infos par élève', '`len(classe)` / `len(classe[0])`', '`4` / `4`', 'lignes / colonnes'],
+      ['une 5ᵉ colonne', '`classe[1][4]`', '`IndexError: list index out of range`', 'colonnes valides : 0 à 3'],
     ],
-    conclusion: 'Attention : `(1)` est un entier ; un tuple d’un seul élément s’écrit `(1,)`.',
+    conclusion: '1ᵉʳ indice = la **ligne** (l’élève), 2ᵉ indice = la **colonne** (l’info).',
   }, {
-    title: 'Je veux une version corrigée des notes sans abîmer l’originale → copier',
-    data: `notes = [12, 8, 17]
-# notes par élève : [maths, physique]
-classe = [[12, 15], [8, 11]]`,
-    headers: ['Je veux…', 'Code', 'Après la correction', 'Comment on l’obtient'],
+    title: 'Je veux trier ou faire évoluer les notes → ce qui modifie la liste, et ce qui la laisse intacte',
+    headers: ['Je veux…', 'Code', 'Ensuite, `maths` vaut', 'Comment on l’obtient'],
     rows: [
-      ['corriger une note dans une « copie »', '`b = notes` puis `b[1] = 10`', '`notes` = `[12, 10, 17]` : **l’originale est modifiée**', '`b = notes` ne copie rien : deux noms pour la **même** liste'],
-      ['idem avec une vraie copie', '`b = notes.copy()` puis `b[1] = 10`', '`notes` = `[12, 8, 17]`', 'nouvelle liste (aussi : `notes[:]`, `list(notes)`)'],
-      ['ajouter un élève à la copie de la classe', '`b = classe.copy()` puis `b.append([17, 9])`', '`classe` intacte', 'la liste extérieure est bien nouvelle'],
-      ['corriger une note **dans** la copie de la classe', '`b = classe.copy()` puis `b[1][0] = 10`', '`classe` = `[[12, 15], [10, 11]]` : **modifiée**', 'les sous-listes (les élèves) sont **partagées**'],
-      ['une copie totalement indépendante', '`b = copy.deepcopy(classe)` puis `b[1][0] = 10`', '`classe` intacte', 'recopie aussi les sous-listes'],
+      ['un classement, en gardant l’ordre des élèves', '`classement = sorted(maths, reverse=True)`', '`[12, 8, 17, 10]` (intacte) ; `classement` = `[17, 12, 10, 8]`', '`sorted` fabrique une **nouvelle** liste'],
+      ['trier une fois pour toutes', '`maths.sort()`', '`[8, 10, 12, 17]`', '`.sort()` modifie la liste et renvoie `None` ; ⚠ l’ordre ne correspond plus à `eleves`'],
+      ['garder le résultat de `.sort()`', '`maths = maths.sort()`', '**`None`** : les notes sont perdues', 'on a rangé le `None` renvoyé'],
+      ['classer les élèves par note de maths', '`sorted(classe, key=lambda e: e[1], reverse=True)`', 'ordre : Chloé, Alice, David, Bruno', '`key` : trier sur la colonne 1 (maths) ; chaque nom reste avec ses notes'],
+      ['ajouter la note d’une nouvelle élève', '`maths.append(14)`', '`[12, 8, 17, 10, 14]`', 'ajoute **un** élément à la fin'],
+      ['ajouter deux notes d’un coup', '`maths.extend([14, 9])`', '`[12, 8, 17, 10, 14, 9]`', 'ajoute **chaque** élément'],
+      ['idem avec `append`', '`maths.append([14, 9])`', '`[12, 8, 17, 10, [14, 9]]`', 'la liste entière devient **un seul** élément'],
+      ['corriger la note de Bruno', '`maths[1] = 10`', '`[12, 10, 17, 10]`', 'on remplace la valeur à la position 1'],
     ],
-    conclusion: 'Pour une liste de nombres ou de textes, `.copy()` suffit. Pour une liste de listes, `copy.deepcopy`.',
+    conclusion: 'Garder l’original → `sorted`. Le modifier → `.sort()`, `.append()`, `.extend()`, `liste[i] = …`, **sans** `=` devant.',
+  }, {
+    title: 'Je veux corriger des notes sans abîmer l’original → copier',
+    headers: ['Je veux…', 'Code', 'Ensuite', 'Comment on l’obtient'],
+    rows: [
+      ['corriger une note dans une « copie »', '`copie = maths` puis `copie[1] = 10`', '`maths` = `[12, 10, 17, 10]` : **l’original est modifié**', '`copie = maths` ne copie rien : deux noms pour la **même** liste'],
+      ['idem avec une vraie copie', '`copie = maths.copy()` puis `copie[1] = 10`', '`maths` = `[12, 8, 17, 10]`', 'nouvelle liste (aussi : `maths[:]`, `list(maths)`)'],
+      ['ajouter une élève à une copie de la classe', '`b = classe.copy()` puis `b.append(["Eva", 14, 9, 11])`', '`classe` a toujours 4 élèves', 'la liste extérieure est bien nouvelle'],
+      ['corriger une note **dans** cette copie', '`b = classe.copy()` puis `b[1][1] = 10`', '`classe[1]` = `["Bruno", 10, 11, 14]` : **modifié**', 'les lignes (les élèves) sont **partagées**'],
+      ['une copie totalement indépendante', '`b = copy.deepcopy(classe)` puis `b[1][1] = 10`', '`classe` intacte', 'recopie aussi chaque ligne'],
+    ],
+    conclusion: 'Liste de nombres ou de textes : `.copy()` suffit. Liste de listes : `copy.deepcopy`.',
   }],
   deepDives: [{
-    title: 'Pourquoi a.copy() ne suffit pas pour une liste de listes',
-    body: `Une liste ne contient pas ses éléments : elle contient des **références** vers eux. \`a.copy()\` crée une nouvelle liste… qui contient **les mêmes références**.
+    title: 'Pourquoi classe.copy() ne suffit pas pour une liste de listes',
+    body: `Une liste ne contient pas ses éléments : elle contient des **références** vers eux. \`classe.copy()\` crée une nouvelle liste… qui contient **les mêmes références** vers les 4 lignes.
 
-Ajouter un élément à \`b\` ne touche pas \`a\`. Mais \`b[1]\` et \`a[1]\` désignent **la même** sous-liste : la modifier se voit des deux côtés. \`copy.deepcopy\` recopie aussi les sous-listes.`,
-    code: `classe = [[12, 15], [8, 11]]
-b = classe.copy()
-b.append([17, 9])   # classe intacte
-b[1][0] = 10        # classe[1] = [10, 11] !
-                    # ← élève partagé
+Ajouter un élève à la copie ne touche pas \`classe\`. Mais la ligne de Bruno est **la même** des deux côtés : la modifier se voit partout. \`copy.deepcopy\` recopie aussi chaque ligne.`,
+    code: `b = classe.copy()
+b.append(["Eva", 14, 9, 11])  # classe : 4 élèves
+b[1][1] = 10    # classe[1] : ["Bruno", 10, …]
+                # ← ligne partagée
 
 import copy
 c = copy.deepcopy(classe)
-# c[1] est un nouvel élève`,
+# chaque ligne est recopiée`,
   }],
+  pitfalls: [
+    '`eleves[len(eleves)]` → `IndexError` : la dernière position est `len(eleves) - 1`.',
+    'Une tranche trop longue ne provoque **pas** d’erreur : `eleves[1:100]` donne les 3 derniers.',
+    '`eleves[1:3]` contient **2** élèves (Bruno, Chloé), pas 3.',
+    '`maths.sort()` sur une liste liée à une autre (`eleves`) casse la correspondance : trier `classe` avec `key=` garde chaque nom avec ses notes.',
+    '`maths = maths.sort()` → `maths` vaut `None`.',
+  ],
+  takeaways: ['Positions de 0 à `len − 1` ; −1 = dernier.', '`[début:fin]` : début inclus, fin exclue.', '`classe[ligne][colonne]`.', '`sorted()` = nouvelle liste ; `.sort()` = modifie.'],
   related: ['python-boucles-for', 'python-variables'],
   source: 'DataXp — Introduction à la programmation Python, chapitre 4 (sources/python-core/dataxp-les-listes-python.pdf)',
 });

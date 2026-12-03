@@ -178,8 +178,10 @@ export interface Fiche {
   summary: string; // une phrase
   /** Le concept, en markdown léger (paragraphes, listes "- ", `code`, **gras**) */
   concept: string;
-  /** syntaxe de référence (code Python) */
+  /** syntaxe de référence (code Python) ; avec `data`, c’est « L’essentiel » : l’exemple métier commenté */
   syntax: string;
+  /** les données de la fiche, affichées une fois en haut et utilisées par tous ses exemples */
+  data?: string;
   useCase?: string;
   /** les pièges classiques, une entrée par piège */
   pitfalls?: string[];

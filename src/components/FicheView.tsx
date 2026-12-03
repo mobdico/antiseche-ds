@@ -63,9 +63,17 @@ export function FicheView({ fiche, theme, resolve, isFavorite, onToggleFavorite,
         </div>
       </header>
 
+      {fiche.data && (
+        <section className="panel fiche-data">
+          <div className="panel-head"><h2 className="label">Les données de la fiche</h2><CopyButton text={fiche.data} /></div>
+          <Code code={fiche.data} />
+          <p className="fiche-data-note">Tous les exemples de cette fiche partent de ces données.</p>
+        </section>
+      )}
+
       <section id="essentiel" className={`essentiel ${fiche.takeaways?.length ? '' : 'single'}`}>
         <div className="panel syntax-panel">
-          <div className="panel-head"><h2 className="label">Syntaxe</h2><CopyButton text={fiche.syntax} /></div>
+          <div className="panel-head"><h2 className="label">{fiche.data ? 'L’essentiel' : 'Syntaxe'}</h2><CopyButton text={fiche.syntax} /></div>
           <Code code={fiche.syntax} />
         </div>
         {!!fiche.takeaways?.length && (

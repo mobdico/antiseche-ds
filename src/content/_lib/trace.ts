@@ -51,7 +51,9 @@ export function traceSim(id: string): Simulator {
     id: q.id, label: q.label, type: 'choice', default: q.default,
     options: q.options.map((o) => {
       const dup = q.options.some((x) => x !== o && x.code.trim() === o.code.trim());
-      return { value: o.code, label: (dup ? o.help : show(o.code, o.help)) + (o.code === q.default ? ' ·défaut' : ''), help: o.help };
+      // paramètre « je veux… » : on choisit un besoin, le code apparaît dans le panneau Code
+      const base = q.label === 'je veux…' || dup ? o.help : show(o.code, o.help);
+      return { value: o.code, label: base + (o.code === q.default ? ' ·défaut' : ''), help: q.label === 'je veux…' ? o.code.split('\n')[0] : o.help };
     }),
   }));
   return { title: `Simulateur — ${sc.title}`, params, simulate: (p) => simulate(sc, p) };
