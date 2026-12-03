@@ -2,6 +2,8 @@ import { Fragment, type ReactNode } from 'react';
 
 /** Markdown léger : `code`, **gras**, *italique*. Pas de HTML brut → pas d'injection. */
 export function inline(text: string): ReactNode {
+  // une cellule sur plusieurs lignes : une ligne de code par ligne
+  if (text.includes('\n')) return text.split('\n').map((l, i) => <Fragment key={i}>{i > 0 && <br />}{inline(l)}</Fragment>);
   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((p, i) => {
     if (p.startsWith('`') && p.endsWith('`') && p.length > 1) return <code key={i}>{p.slice(1, -1)}</code>;
