@@ -16,12 +16,34 @@ export default defineFiche({
 - **\`Axes.axhline()\`** trace une ligne horizontale ; avec \`linewidth\`, elle simule une **barre de progression**.
 - **\`zip()\`** parcourt plusieurs séquences en parallèle et s’arrête dès que la plus courte est épuisée.
 `,
-  syntax: `fig, axes = plt.subplots(nrows=4, ncols=1, figsize=(6, 8))
-for ax in axes:                        # tous les graphiques
-    ax.plot(x, y)
-axes[2].plot(x, y)                     # un graphique précis
-axes[0].text(x, y, "texte")            # annoter
-ax.axhline(y=valeur, xmin=0.5, xmax=0.8, linewidth=6)  # barre`,
+  data: `# df : 60 jours de locations de vélos
+# 1 ligne = 1 jour (mars → avril 2024)
+#   date       2024-03-01, …
+#   temp       10.6   (°C)
+#   humidite   51.0   (%)
+#   vent       8.0    (km/h)
+#   meteo      soleil / nuages / pluie
+#   saison     hiver / printemps / été
+#   locations  277    (vélos loués)
+# météo : 29 soleil, 19 nuages, 12 pluie
+# locations moyennes : soleil 549,
+#   nuages 539, pluie 480`,
+  syntax: `# 4 graphiques empilés, même axe x
+fig, axes = plt.subplots(nrows=4,
+    ncols=1, figsize=(7, 6.5),
+    sharex=True)
+cols = ["temp", "humidite", "vent",
+        "locations"]
+# habiller TOUS les graphiques
+for ax, col in zip(axes, cols):
+    ax.plot(df["date"], df[col],
+            color="#9a9a9a")
+# mettre UN graphique en avant
+axes[3].plot(df["date"],
+    df["locations"], color="#d62728")
+# souligner une période
+axes[0].axhline(y=27, xmin=0.55,
+    xmax=0.85, linewidth=6)`,
   simulators: vizSims(['subplots-story']),
   pitfalls: ['`xmin` / `xmax` de `axhline` sont des **fractions de largeur** (0 à 1), pas des valeurs de l’axe x.', '`zip(axes, colonnes)` coupe silencieusement si les longueurs diffèrent.'],
   takeaways: ['Tout en gris, l’essentiel en couleur.', 'Boucle pour le commun, index pour l’exception.', 'Annoter le changement.'],

@@ -112,9 +112,27 @@ export default defineFiche({
 - Sélectionner une colonne d’un ndarray 2D avec \`tableau[:, index_colonne]\` renvoie une **vue**, pas une copie : modifier cette sélection modifie aussi le tableau d’origine.
 `,
   useCase: 'Isoler les trajets de plus de 10 km, corriger les valeurs aberrantes, extraire les lignes d’une catégorie, sans boucle.',
-  syntax: `tableau > valeur                             # créer un masque
-tableau[masque]                              # filtrer
-tableau[masque] = nouvelle_valeur            # assigner`,
+  data: `# les notes de 4 élèves
+# colonnes : maths, physique, info
+a = np.array([
+    [12, 15,  9],  # ligne 0 : Alice
+    [ 8, 11, 14],  # ligne 1 : Bruno
+    [17, 13, 10],  # ligne 2 : Chloé
+    [10, 16, 12],  # ligne 3 : David
+])
+noms = np.array(["Alice", "Bruno",
+                 "Chloé", "David"])`,
+  syntax: `# qui a plus de 10 en maths ?
+masque = a[:, 0] > 10
+# [True, False, True, False]
+# leurs lignes de notes
+a[masque]           # Alice, Chloé
+# leurs prénoms
+noms[masque]        # ['Alice', 'Chloé']
+# plafonner les notes à 15
+a[a > 15] = 15
+# 2 conditions : & et parenthèses
+a[(a[:, 0] >= 10) & (a[:, 2] >= 10)]`,
   simulator: {
     title: 'Simulateur — filtrer et assigner avec un masque',
     params: [{ id: 'use', label: 'Instruction', type: 'choice', default: 'filtre', options: [
@@ -132,6 +150,21 @@ tableau[masque] = nouvelle_valeur            # assigner`,
       simulate: (p) => simVue(String(p.sel)),
     },
   ],
+  comparisons: [{
+    title: 'Je veux trier les élèves → quel masque ?',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['savoir qui a plus de 10 en maths', '`a[:, 0] > 10`', '`[True, False, True, False]`', 'une comparaison par élève : 12 vrai, 8 faux, 17 vrai, 10 faux (égal ne suffit pas avec `>`)'],
+      ['les notes de ces élèves', '`a[a[:, 0] > 10]`', '`[[12, 15, 9], [17, 13, 10]]`', 'on garde les **lignes** où le masque vaut True : Alice, Chloé'],
+      ['leurs prénoms', '`noms[a[:, 0] > 10]`', '`["Alice", "Chloé"]`', 'le même masque filtre un autre tableau rangé dans le même ordre'],
+      ['seulement leurs notes de physique et d’info', '`a[a[:, 0] > 10, 1:]`', '`[[15, 9], [13, 10]]`', 'masque pour les lignes, tranche pour les colonnes'],
+      ['toutes les notes au-dessus de 14', '`a[a > 14]`', '`[15, 17, 16]`', 'un masque 2D donne un résultat **1D** : on perd les lignes'],
+      ['plafonner les notes à 15', '`a[a > 15] = 15`', 'Chloé maths `15`, David physique `15`', 'on **assigne** à travers le masque : `a` est modifié'],
+      ['la moyenne en maths **et** en info', '`a[(a[:, 0] >= 10) & (a[:, 2] >= 10)]`', 'Chloé, David', 'Alice a 9 en info ; Bruno 8 en maths'],
+      ['idem avec `and`', '`(a[:, 0] >= 10) and (a[:, 2] >= 10)`', '`ValueError: The truth value of an array … is ambiguous`', '`and` attend **un seul** booléen : utiliser `&`'],
+    ],
+    conclusion: 'Filtrer : `a[masque]` (copie). Corriger : `a[masque] = v` (modifie `a`). Une colonne `a[:, 0]` est une **vue** : la modifier modifie `a`.',
+  }],
   pitfalls: [
     '`a[:, 0]` et `a[1:3]` sont des **vues** : les modifier modifie le tableau d’origine.',
     '`a[masque]` est une **copie** : modifier le résultat ne change pas `a` (pour modifier : `a[masque] = …`).',

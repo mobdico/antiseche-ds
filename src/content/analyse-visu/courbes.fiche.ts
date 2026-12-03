@@ -12,34 +12,27 @@ export default defineFiche({
 - Une **série temporelle** est une suite de valeurs ordonnées dans le temps. Par convention, le **temps est sur l’axe des x**.
 - Un **graphique en courbes** relie des points par des lignes pour visualiser une évolution.
 `,
-  syntax: `import matplotlib.pyplot as plt
-plt.plot(x, y)                         # tracer
-plt.show()                             # afficher
-plt.title("Mon titre")
-plt.xlabel("..."), plt.ylabel("...")
-plt.plot(x, y, label="..."); plt.legend()   # légende
-plt.ticklabel_format(axis="y", style="plain")  # sans notation scientifique`,
-  simulators: vizSims(['courbes', 'notation']),
-  pitfalls: ['`plt.legend()` sans `label=` dans `plt.plot()` → légende vide (avertissement).', 'Le facteur `1e9` en haut de l’axe passe souvent inaperçu : préférer `style="plain"`.', 'Des dates serrées se chevauchent : `plt.xticks(rotation=45)`.'],
-  takeaways: ['Temps → axe des x.', 'Titre + labels + légende.', 'Grands nombres : `ticklabel_format(style="plain")`.'],
-  mentalModel: {
-    title: 'La règle',
-    code: `# « plt » : le graphique EN COURS
-plt.plot(mois, ventes)
-plt.title("Ventes 2024")
-
-# « fig, ax » : on vise un graphique
+  data: `mois = ["janv", "févr", "mars", "avr"]
+# ventes du mois (k€)
+ventes = [120, 95, 140, 160]
+objectif = [110, 110, 130, 130]`,
+  syntax: `# les ventes, mois par mois
+plt.plot(mois, ventes, label="ventes")
+# comparer à l’objectif
+plt.plot(mois, objectif,
+         label="objectif")
+plt.legend()
+plt.title("Ventes 2024 (k€)")
+plt.show()
+# plusieurs graphiques : viser un ax
 fig, ax = plt.subplots()
 ax.plot(mois, ventes)
 ax.set_title("Ventes 2024")`,
-    note: 'Les deux dessinent la même chose. Dès qu’il y a **plusieurs graphiques**, `fig, ax` évite de se tromper de cible.',
-  },
+  simulators: vizSims(['courbes', 'notation']),
+  pitfalls: ['`plt.legend()` sans `label=` dans `plt.plot()` → légende vide (avertissement).', 'Le facteur `1e9` en haut de l’axe passe souvent inaperçu : préférer `style="plain"`.', 'Des dates serrées se chevauchent : `plt.xticks(rotation=45)`.'],
+  takeaways: ['Les deux dessinent la même chose. Dès qu’il y a **plusieurs graphiques**, `fig, ax` évite de se tromper de cible.', 'Temps → axe des x.', 'Titre + labels + légende.', 'Grands nombres : `ticklabel_format(style="plain")`.'],
   comparisons: [{
     title: 'Je veux habiller la courbe des ventes → plt.… ou ax.… ?',
-    data: `mois   = ["janv", "févr", "mars", "avr"]
-# k€
-ventes = [120, 95, 140, 160]
-objectif = [110, 110, 130, 130]`,
     headers: ['Je veux…', 'Style `plt`', 'Style `ax`'],
     rows: [
       ['tracer l’évolution des ventes', '`plt.plot(mois, ventes)`', '`ax.plot(mois, ventes)`'],

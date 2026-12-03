@@ -143,12 +143,30 @@ export default defineFiche({
 - Une **méthode** s’appelle sur un objet (\`vitesse_mph.mean()\`), une **fonction** s’appelle indépendamment (\`np.mean(vitesse_mph)\`). NumPy propose souvent les deux formes.
 `,
   useCase: 'Calculer en une ligne la moyenne de chaque élève ou de chaque matière, convertir toute une colonne d’unités, sans écrire de boucle.',
-  syntax: `import numpy as np
-np.array(ma_liste)           # créer un ndarray
-ndarray.shape                # dimensions (lignes, colonnes)
-ndarray[index_ligne]         # une ligne
-ndarray[:, index_colonne]    # une colonne
-ndarray.sum(axis=1)          # statistique le long d'un axe`,
+  data: `# les notes de 4 élèves
+# colonnes : maths, physique, info
+a = np.array([
+    [12, 15,  9],  # ligne 0 : Alice
+    [ 8, 11, 14],  # ligne 1 : Bruno
+    [17, 13, 10],  # ligne 2 : Chloé
+    [10, 16, 12],  # ligne 3 : David
+])`,
+  syntax: `# combien d’élèves, de matières ?
+a.shape          # (4, 3)
+# les notes de Bruno (ligne 1)
+a[1]             # [ 8, 11, 14]
+# toutes les notes de maths
+a[:, 0]          # [12,  8, 17, 10]
+# moyenne par MATIÈRE → 3 valeurs
+a.mean(axis=0)
+# total par ÉLÈVE → 4 valeurs
+a.sum(axis=1)
+# Alice et Bruno : VUE (modifie a)
+a[0:2]
+# Alice et Bruno : COPIE (a protégé)
+a[0:2].copy()
+# élèves ≥ 10 en maths : COPIE
+a[a[:, 0] >= 10]`,
   simulator: {
     title: 'Simulateur — sélectionner dans un ndarray',
     params: [{ id: 'sel', label: 'Sélection', type: 'choice', default: 'row', options: [
@@ -182,36 +200,14 @@ ndarray.sum(axis=1)          # statistique le long d'un axe`,
     'Passer des notes sur 20 à des notes sur 100 : `notes * 5` répète une **liste** 5 fois, mais multiplie chaque valeur d’un **ndarray**.',
     'Un ndarray n’a **qu’un seul dtype** : mettre les prénoms dans le tableau des notes convertit **toutes les notes en texte**.',
   ],
-  takeaways: [
+  takeaways: ['L’axe indiqué est celui qui **disparaît** du résultat.', 
     '`a[lignes, colonnes]`, `:` = tout.',
     '`axis` = la dimension qui disparaît.',
     'Pas de boucle : opérations vectorisées + broadcasting.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# moyenne par MATIÈRE → 3 valeurs
-a.mean(axis=0)
-# total par ÉLÈVE → 4 valeurs
-a.sum(axis=1)
-# Alice et Bruno : VUE (modifie a)
-a[0:2]
-# Alice et Bruno : COPIE (a protégé)
-a[0:2].copy()
-# élèves ≥ 10 en maths : COPIE
-a[a[:, 0] >= 10]`,
-    note: 'L’axe indiqué est celui qui **disparaît** du résultat.',
-  },
   comparisons: [{
     title: 'Je veux… → quel axe ?',
-    data: `# colonnes : maths, physique, info
-a = np.array([
-    [12, 15,  9],  # ligne 0 : Alice
-    [ 8, 11, 14],  # ligne 1 : Bruno
-    [17, 13, 10],  # ligne 2 : Chloé
-    [10, 16, 12],  # ligne 3 : David
-])
-
-a >= 10   # True si note ≥ 10
+    data: `a >= 10   # True si note ≥ 10
 #  maths  physique  info
 # [True,  True,  False]  Alice
 # [False, True,  True ]  Bruno
