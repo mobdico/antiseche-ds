@@ -17,39 +17,48 @@ export default defineFiche({
 - Chaque objet et chaque classe a son **tiroir**, \`__dict__\` : l’objet porte ses **données**, la classe porte le **comportement** (les méthodes) et ce qui est commun à tous.
 - Une \`@classmethod\` reçoit \`cls\`, la **classe** qui appelle : elle sert surtout de **constructeur alternatif** (\`depuis_ligne\`, \`from_dict\`).
 `,
-  syntax: `class Palette:
-    poids_max = 1000                       # attribut de CLASSE : commun à tous
+  data: `# le modèle d’une palette d’entrepôt
+class Palette:
+    # commun à toutes les palettes
+    poids_max = 1000
 
     def __init__(self, emplacement, colis):
-        self.emplacement = emplacement     # attribut d’INSTANCE : propre à chaque objet
+        # propre à CHAQUE palette
+        self.emplacement = emplacement
         self.colis = colis
 
-    def deplacer(self, nouvel_emplacement):
-        self.emplacement = nouvel_emplacement
+    def deplacer(self, nouvel):
+        self.emplacement = nouvel
 
+    # fabriquer depuis une ligne de fichier
     @classmethod
-    def depuis_ligne(cls, ligne):          # constructeur alternatif
-        emplacement, colis = ligne.split(";")
-        return cls(emplacement, colis.split(","))
-
+    def depuis_ligne(cls, ligne):
+        empl, colis = ligne.split(";")
+        return cls(empl, colis.split(","))`,
+  syntax: `# créer une palette (une instance)
 p = Palette("A-12-03", ["C1", "C2"])
-p.deplacer("D-01-02")                      # = Palette.deplacer(p, "D-01-02")`,
-  mentalModel: {
-    title: 'La règle',
-    code: `# = Palette.deplacer(p, x) : self = p
-p.deplacer(x)
-# écrit dans le tiroir de L’OBJET
-self.x = v
-# dans une méthode : variable locale
-x = v
-# écrit dans le tiroir de la CLASSE
-Palette.x = v
-# dans une @classmethod : la classe qui appelle
-cls(...)`,
-    note: 'Toute donnée de l’objet, lue ou écrite, passe par `self.`',
-  },
+# la déplacer : ici self = p
+p.deplacer("D-01-02")
+# lire ses données
+p.emplacement       # 'D-01-02'
+# la règle commune à toutes
+p.poids_max         # 1000
+# créer depuis une ligne de fichier
+q = Palette.depuis_ligne("B-02;C3,C4")
+q.colis             # ['C3', 'C4']`,
   simulators: traceSims(['poo-self', 'poo-attr-classe', 'poo-classmethod']),
   comparisons: [{
+    title: 'Je veux gérer mes palettes → quel code ?',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['créer une palette', '`p = Palette("A-12-03", ["C1", "C2"])`', 'un objet `Palette`', 'Python crée l’objet vide, puis appelle `__init__(p, "A-12-03", [...])`'],
+      ['la déplacer', '`p.deplacer("D-01-02")`', '`p.emplacement` → `\'D-01-02\'`', 'traduit en `Palette.deplacer(p, "D-01-02")` : **self = p**'],
+      ['voir ce que contient l’objet', '`p.__dict__`', '`{\'emplacement\': \'D-01-02\', \'colis\': [\'C1\', \'C2\']}`', 'le tiroir de l’objet : ses **données** ; `poids_max` n’y est pas'],
+      ['lire la limite de poids', '`p.poids_max`', '`1000`', 'absente du tiroir de `p` : Python la trouve dans la **classe**'],
+      ['créer une palette depuis « B-02;C3,C4 »', '`Palette.depuis_ligne("B-02;C3,C4")`', 'emplacement `\'B-02\'`, colis `[\'C3\', \'C4\']`', '`cls` = `Palette` ; `split` découpe la ligne'],
+      ['déplacer sans dire quelle palette', '`Palette.deplacer("D-01-02")`', '`TypeError: … missing 1 required positional argument: \'nouvel\'`', 'le texte a été pris pour `self`'],
+    ],
+  }, {
     title: 'Attribut de classe ou d’instance ?',
     headers: ['', 'Attribut de classe', 'Attribut d’instance'],
     rows: [
@@ -89,6 +98,7 @@ Les méthodes spéciales appelées par \`len()\`, \`str()\`, \`+\`… sont cherc
 PaletteFrigo.__mro__             # (PaletteFrigo, Palette, object) : l’ordre de recherche`,
   }],
   pitfalls: [
+    'Toute donnée de l’objet, lue ou écrite, passe par `self.`',
     'Sans `self.`, la valeur part sur un **post-it jetable** : `emplacement = nouvel` crée une variable locale, l’objet n’est pas modifié (aucune erreur !).',
     'Oublier `self` dans la définition (`def deplacer(nouvel):`) → `TypeError: … takes 1 positional argument but 2 were given` : Python passe toujours l’objet en premier.',
     '`Palette.deplacer("D-01-02")` sans objet → `missing 1 required positional argument` : le texte a été pris pour `self`.',

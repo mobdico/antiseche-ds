@@ -14,17 +14,50 @@ export default defineFiche({
 - Le **scope** (portée) d’une variable est la partie du programme où elle est accessible. Les variables définies **dans une fonction** sont en scope **local**, isolées du programme principal.
 - Dans une fonction, Python cherche une variable d’abord dans le scope **local**, puis dans le scope **global** s’il ne la trouve pas.
 `,
-  syntax: `return a, b, c             # retourner plusieurs valeurs
-mon_tuple = (1, "a", 10.5)  # créer un tuple
-mon_tuple[0] = 99          # TypeError : tuple immuable
-a, b = mon_tuple           # assignation multiple
-def f(): x = 1             # x local à f`,
+  data: `notes = [12, 8, 17, 10]
+# remise du magasin (%)
+remise = 10`,
+  syntax: `# renvoyer 3 résultats d’un coup
+def stats(liste):
+    return min(liste), max(liste), \
+           sum(liste) / len(liste)
+# les récupérer dans 3 variables
+mini, maxi, moy = stats(notes)
+# 8, 17, 11.75
+# affecter DANS une fonction
+# = variable locale, isolée
+def appliquer():
+    remise = 20   # locale
+appliquer()
+remise            # toujours 10`,
   simulators: traceSims(['retour-multiple', 'scopes']),
+  comparisons: [{
+    title: 'Je veux plusieurs statistiques → un tuple',
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
+    rows: [
+      ['les 3 stats dans une seule variable', '`res = stats(notes)`', '`(8, 17, 11.75)`, type `tuple`', '`return a, b, c` emballe les 3 valeurs dans un tuple'],
+      ['les 3 stats dans 3 variables', '`mini, maxi, moy = stats(notes)`', '`8`, `17`, `11.75`', 'dépaquetage : 1ʳᵉ valeur → 1ᵉʳ nom, etc.'],
+      ['seulement 2 variables', '`mini, maxi = stats(notes)`', '`ValueError: too many values to unpack (expected 2)`', 'autant de noms que de valeurs ; sinon `mini, maxi, _ = …`'],
+      ['corriger le minimum dans le tuple', '`res[0] = 0`', '`TypeError: \'tuple\' object does not support item assignment`', 'un tuple est **immuable**'],
+      ['idem, en passant par une liste', '`res = list(stats(notes))` puis `res[0] = 0`', '`[0, 17, 11.75]`', 'une liste est modifiable'],
+    ],
+  }, {
+    title: 'Je veux utiliser la remise dans une fonction → local ou global ?',
+    headers: ['Je veux…', 'Dans la fonction', 'Résultat', 'Comment on l’obtient'],
+    rows: [
+      ['lire la remise globale', '`print(remise)`', '`10`', 'pas de `remise` locale : Python cherche dans le global'],
+      ['une remise spéciale, juste dans la fonction', '`remise = 20`', 'dedans : `20` ; après l’appel : `10`', 'affecter crée une variable **locale** ; la globale ne bouge pas'],
+      ['augmenter la remise globale, sans `global`', '`remise = remise + 5`', '`UnboundLocalError: cannot access local variable \'remise\'…`', 'l’affectation rend `remise` locale dans **toute** la fonction : elle est lue avant d’exister'],
+      ['augmenter la remise globale, avec `global`', '`global remise` puis `remise = remise + 5`', 'après l’appel : `15`', '`global` dit « c’est la variable du programme »'],
+      ['utiliser `prix_final` hors de la fonction', '`prix_final = 90`', '`NameError: name \'prix_final\' is not defined`', 'les variables locales disparaissent à la fin de l’appel : la **renvoyer** avec `return`'],
+    ],
+    conclusion: 'Plutôt que `global`, préférer `return` : `remise = nouvelle_remise(remise)`.',
+  }],
   pitfalls: [
     'Dépaqueter avec un mauvais nombre de noms → `ValueError: too many values to unpack`.',
-    '`x = x + 1` dans une fonction sans `global x` → `UnboundLocalError` : `x` est considérée locale dans **toute** la fonction.',
+    '`remise = remise + 5` dans une fonction sans `global` → `UnboundLocalError` : `remise` est considérée locale dans **toute** la fonction.',
     'Une variable créée dans une fonction n’existe plus après l’appel → `NameError` à l’extérieur.',
-    'Dans le schéma mémoire, les variables locales apparaissent sous la forme `f › x` pendant l’appel, puis disparaissent.',
+    'Dans le schéma mémoire, les variables locales apparaissent sous la forme `appliquer › remise` pendant l’appel, puis disparaissent.',
   ],
   takeaways: ['`return a, b` → tuple ; `x, y = f()`.', 'Affecter dans une fonction = local.', 'Lire : local puis global.'],
   related: ['python-fonctions', 'python-fonctions-natives'],

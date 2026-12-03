@@ -16,33 +16,52 @@ export default defineFiche({
 - Une méthode redéfinie **masque** celle du parent, elle ne l’efface pas : \`super().etiquette()\` la retrouve.
 - **Polymorphisme** : \`c.etiquette()\` donne « Standard », « FRAGILE » ou « SURGELÉ » selon l’objet — chaque classe sait faire son travail elle-même.
 `,
-  syntax: `class PaletteFrigo(Palette):
-    def __init__(self, emplacement, colis, temperature):
-        super().__init__(emplacement, colis)   # le parent remplit, avec le même self
+  data: `# le parent (fiche Classes), en bref
+class Palette:
+    def __init__(self, emplacement, colis):
+        self.emplacement = emplacement
+        self.colis = colis
+    def deplacer(self, nouvel):
+        self.emplacement = nouvel
+    def etiquette(self):
+        return "STANDARD"
+
+# l’enfant : une palette réfrigérée
+class PaletteFrigo(Palette):
+    def __init__(self, emplacement, colis,
+                 temperature):
+        # le parent remplit sa part
+        super().__init__(emplacement, colis)
         self.temperature = temperature
-
-    def etiquette(self):                       # masque celle du parent
-        return "FROID"
-
+    # masque celle du parent
+    def etiquette(self):
+        return "FROID"`,
+  syntax: `# une palette normale, une frigo
+p = Palette("A-12-03", ["C1"])
 f = PaletteFrigo("F-01-02", ["Y1"], 4)
-f.deplacer("F-03-01")     # méthode héritée
-isinstance(f, Palette)    # True : une PaletteFrigo EST une Palette
-PaletteFrigo.__mro__      # (PaletteFrigo, Palette, object)`,
-  mentalModel: {
-    title: 'La règle',
-    code: `# cherchée : PaletteFrigo → Palette
-# → object (le MRO)
-f.methode()
-# « la version du parent », avec le même self
-super().methode()
-# oublié → l’objet est à moitié construit
-super().__init__(…)
-# polymorphisme : aucun if sur le type
-for c in colis:
-    c.etiquette()`,
-  },
+# méthode héritée du parent
+f.deplacer("F-03-01")
+# méthode redéfinie
+f.etiquette()            # 'FROID'
+# une PaletteFrigo EST une Palette
+isinstance(f, Palette)   # True
+# même appel, réponse par classe
+for x in [p, f]:
+    x.etiquette()  # STANDARD, FROID`,
   simulators: traceSims(['poo-heritage', 'poo-polymorphisme']),
   comparisons: [{
+    title: 'Je veux une palette réfrigérée → ce que l’enfant hérite',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['créer une palette frigo à 4 °C', '`f = PaletteFrigo("F-01-02", ["Y1"], 4)`', '`f.emplacement` `\'F-01-02\'`, `f.temperature` `4`', '`super().__init__` remplit emplacement et colis, puis l’enfant ajoute la température'],
+      ['la déplacer, sans réécrire `deplacer`', '`f.deplacer("F-03-01")`', '`f.emplacement` → `\'F-03-01\'`', 'absente de `PaletteFrigo` : trouvée dans `Palette`'],
+      ['son étiquette', '`f.etiquette()`', '`\'FROID\'`', 'la version de l’enfant **masque** celle du parent'],
+      ['étiqueter toutes les palettes d’un coup', '`[x.etiquette() for x in [p, f]]`', '`[\'STANDARD\', \'FROID\']`', 'polymorphisme : aucun `if` sur le type'],
+      ['savoir si c’est une Palette', '`isinstance(f, Palette)` / `isinstance(p, PaletteFrigo)`', '`True` / `False`', 'l’enfant est un parent, pas l’inverse'],
+      ['l’ordre de recherche des méthodes', '`PaletteFrigo.__mro__`', '`(PaletteFrigo, Palette, object)`', 'le MRO : enfant, puis parent, puis `object`'],
+      ['oublier `super().__init__`', '`__init__` qui ne fait que `self.temperature = t`', '`f.emplacement` → `AttributeError: … has no attribute \'emplacement\'`', 'le parent n’a jamais rempli sa part : objet à moitié construit'],
+    ],
+  }, {
     title: 'Hériter, redéfinir, étendre',
     headers: ['Dans l’enfant', 'Effet', 'Exemple sur `f.etiquette()`'],
     rows: [

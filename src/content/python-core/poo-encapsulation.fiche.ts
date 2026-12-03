@@ -16,35 +16,47 @@ export default defineFiche({
 - Dans \`__init__\`, écrire \`self.qte = qte\` (sans \`_\`) fait passer la valeur de départ **par le setter** : l’objet est contrôlé dès sa création.
 - Sans setter, la property est en **lecture seule** : \`s.qte = 5\` lève une \`AttributeError\`.
 `,
-  syntax: `class Stock:
+  data: `# un stock qui ne peut pas
+# devenir négatif
+class Stock:
     def __init__(self, qte):
-        self.qte = qte              # passe par le setter
+        # passe par le setter
+        self.qte = qte
 
+    # lire : s.qte
     @property
-    def qte(self):                  # getter : s.qte
+    def qte(self):
         return self._qte
 
+    # écrire : s.qte = v, contrôlé
     @qte.setter
-    def qte(self, v):               # setter : s.qte = v
+    def qte(self, v):
         if v < 0:
             raise ValueError("négatif")
-        self._qte = v
-
-Stock(-10)   # ValueError, dès la création`,
-  mentalModel: {
-    title: 'La règle',
-    code: `# → getter     (méthode de la classe)
-s.qte
-# → setter     (contrôle, puis self._qte = 5)
-s.qte = 5
-# la vraie valeur, dans le tiroir de l’objet
-s._qte
-# hors du getter/setter : CONTOURNE le contrôle
-self._qte = …`,
-    note: 'Astuce de relecture : dès qu’une classe a une property, cherche les `self._` en dehors du getter et du setter.',
-  },
+        self._qte = v`,
+  syntax: `s = Stock(12)
+# lire : appelle le getter
+s.qte          # 12
+# écrire : le setter contrôle
+s.qte = 5      # OK
+s.qte = -3     # ValueError
+# contrôlé dès la création
+Stock(-10)     # ValueError
+# la vraie valeur est rangée ici
+s.__dict__     # {'_qte': 5}`,
   simulators: traceSims(['poo-property']),
   comparisons: [{
+    title: 'Je veux protéger une quantité → @property',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['lire le stock', '`s.qte`', '`12`', 'pas de parenthèses, mais c’est le **getter** qui s’exécute'],
+      ['passer le stock à 5', '`s.qte = 5`', '`s.qte` → `5`', 'le setter vérifie `5 >= 0`, puis range `self._qte = 5`'],
+      ['refuser un stock négatif', '`s.qte = -3`', '`ValueError: négatif`', 'le setter lève l’erreur : rien n’est modifié'],
+      ['refuser dès la création', '`Stock(-10)`', '`ValueError: négatif`', '`__init__` écrit `self.qte = qte` : il passe par le setter'],
+      ['voir où la valeur est rangée', '`s.__dict__`', '`{\'_qte\': 5}`', 'la property est dans la classe ; la donnée est `_qte` dans l’objet'],
+      ['écrire directement dans `_qte`', '`s._qte = -3`', '`s.qte` → `-3` ❌', 'aucun contrôle : `_` signifie « privé, ne pas toucher », sans interdiction'],
+    ],
+  }, {
     title: 'Attribut simple ou property ?',
     headers: ['', 'Attribut simple `self.qte`', 'Property `qte` + `self._qte`'],
     rows: [
@@ -81,6 +93,7 @@ Stock.qte = 7     # plus de property…
 s.qte             # 99  ← le tiroir de l’objet gagne sur l’attribut de classe`,
   }],
   pitfalls: [
+    'Dès qu’une classe a une property, chercher les `self._` en dehors du getter et du setter : chacun contourne le contrôle.',
     'Tout `self._qte = …` hors du getter et du setter contourne le contrôle — **y compris dans `__init__`**.',
     'Dans le setter, écrire `self.qte = v` au lieu de `self._qte = v` → le setter se rappelle lui-même : `RecursionError`.',
     'Property sans setter : `s.qte = 5` → `AttributeError` (lecture seule) — utile pour une valeur calculée.',

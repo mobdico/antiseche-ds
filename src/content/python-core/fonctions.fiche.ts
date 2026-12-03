@@ -14,26 +14,47 @@ export default defineFiche({
 - **\`return\`** définit ce que la fonction renvoie. On peut retourner une variable ou directement une expression.
 - Un **paramètre** est la variable définie dans la déclaration (\`def f(parametre)\`). Un **argument** est la valeur concrète passée lors de l’appel (\`f(42)\`).
 `,
-  syntax: `def nom_fonction(parametre):     # créer une fonction
-    ...
-    return resultat               # retourner un résultat
-resultat = ma_fonction(argument)  # appeler
-len(), sum(), min(), max()        # fonctions intégrées`,
+  data: `# les notes de maths de 4 élèves
+notes = [12, 8, 17, 10]
+noms = ["alice", "Bruno", "chloé"]
+# produit → prix (€)
+prix = {"café": 8.5, "pain": 1.2,
+        "lait": 0.9}`,
+  syntax: `# une fois : écrire la recette
+def moyenne(liste):
+    total = sum(liste)
+    return total / len(liste)
+# à chaque besoin : l’appeler
+moyenne(notes)          # 11.75
+# garder le résultat
+m = moyenne([15, 9])    # 12.0
+# passer une fonction, SANS ()
+max(prix, key=prix.get) # "café"`,
   simulators: traceSims(['def-appel', 'natives', 'callable']),
   comparisons: [
     {
-      title: 'Je veux passer une fonction à une autre (sorted, max, map…) → callable ou pas ?',
-      data: `noms = ["alice", "Bruno", "chloé"]
-prix = {"café": 8.5, "pain": 1.2, "lait": 0.9}
-notes = [12, 8, 17]`,
+      title: 'Je veux une moyenne réutilisable → def, return, appel',
       headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
-        ['trier des prénoms sans tenir compte des majuscules', '`sorted(noms, key=str.lower)`', '`["alice", "Bruno", "chloé"]`', 'on passe la **fonction elle-même**, sans parenthèses : `sorted` l’appellera sur chaque nom'],
+        ['la moyenne de la classe', '`moyenne(notes)`', '`11.75`', '`liste` reçoit `notes` ; `total` = 47 ; 47 / 4'],
+        ['la moyenne d’une autre liste, gardée', '`m = moyenne([15, 9])`', '`m` vaut `12.0`', 'même recette, autre argument : 24 / 2'],
+        ['l’afficher au lieu de la renvoyer', '`print(total / len(liste))` à la place du `return`', 'affiche `11.75`, mais `m` vaut `None`', 'sans `return`, la fonction ne **renvoie** rien'],
+        ['la moyenne d’une liste vide', '`moyenne([])`', '`ZeroDivisionError: division by zero`', '`len([])` vaut 0'],
+        ['`return` aligné avec `def`', '`return total / len(liste)` sans retrait', '`SyntaxError: \'return\' outside function`', 'la ligne n’est plus dans la fonction'],
+        ['sans écrire de fonction', '`len`, `sum`, `min`, `max`, `sorted` appliquées à `notes`', '`4`, `47`, `8`, `17`, `[8, 10, 12, 17]`', 'fonctions intégrées, prêtes à l’emploi'],
+      ],
+      conclusion: '**Paramètre** = le nom dans `def moyenne(liste)`. **Argument** = la valeur donnée à l’appel (`notes`).',
+    },
+    {
+      title: 'Je veux passer une fonction à une autre (sorted, max, map…) → callable ou pas ?',
+      headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
+      rows: [
+        ['trier des prénoms sans tenir compte des majuscules', '`sorted(noms, key=str.lower)`', '`["alice", "Bruno", "chloé"]`', 'on passe la **fonction elle-même**, sans parenthèses ; sans `key` : `["Bruno", "alice", "chloé"]` (les majuscules passent avant)'],
         ['idem avec des parenthèses', '`sorted(noms, key=str.lower())`', '`TypeError: unbound method str.lower() needs an argument`', 'les parenthèses **appellent** la fonction tout de suite, sans nom à traiter'],
         ['le produit le plus cher', '`max(prix, key=prix.get)`', '`"café"`', '`prix.get` est callable : `max` compare les prix ; sans `key`, `max(prix)` → `"pain"` (ordre alphabétique)'],
         ['additionner, après avoir appelé une variable `sum`', '`sum = 0` … `sum(notes)`', '`TypeError: \'int\' object is not callable`', 'le nom `sum` désigne maintenant un entier : `del sum`, puis choisir un autre nom (`total`)'],
         ['la 1ʳᵉ note, avec des parenthèses', '`notes(0)`', '`TypeError: \'list\' object is not callable`', 'une liste ne s’appelle pas : `notes[0]`'],
-        ['savoir si un objet peut être appelé', '`callable(str.lower)`, `callable(notes)`', '`True`, `False`', 'fonctions, méthodes, classes : `True` ; nombres, textes, listes : `False`'],
+        ['savoir si un objet peut être appelé', '`callable(moyenne)`, `callable(notes)`', '`True`, `False`', 'fonctions, méthodes, classes : `True` ; nombres, textes, listes : `False`'],
       ],
       conclusion: 'Une fonction **sans** parenthèses = l’objet fonction, qu’on peut passer à `sorted`, `max`, `map`, `apply`. **Avec** parenthèses = son résultat.',
     },
@@ -64,7 +85,7 @@ callable(soldes)     # True`,
   ],
   pitfalls: [
     '`print()` dans une fonction **affiche** mais ne renvoie rien : le résultat récupéré vaut `None`.',
-    'Les variables créées dans la fonction (ici `x`, `resultat`) **disparaissent** après le `return` (voir le schéma mémoire).',
+    'Les variables créées dans la fonction (ici `total`) **disparaissent** après le `return` (voir le schéma mémoire).',
     '`return` en dehors d’une fonction → `SyntaxError`.',
   ],
   takeaways: ['def → paramètres ; appel → arguments.', '`return` renvoie, `print` affiche.', 'Sans return : `None`.'],

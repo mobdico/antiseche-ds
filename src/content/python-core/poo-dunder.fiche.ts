@@ -18,36 +18,45 @@ export default defineFiche({
   - **la machine** (\`sorted\`, \`sum\`, \`max\`) : fait le travail elle-même et n’emprunte à l’objet que ses **pièces de base** (\`__iter__\`, \`__lt__\`, \`__add__\`).
 - **Duck typing** : Python vérifie que la méthode existe, pas le type de l’objet. Un objet qui a \`__len__\` « est » mesurable.
 `,
-  syntax: `class Rayon:
+  data: `# un rayon de magasin
+class Rayon:
     def __init__(self, produits):
         self.produits = produits
 
-    def __len__(self):                 # len(rayon)
-        return len(self.produits)      # délègue à la liste
+    # appelée par len(rayon)
+    def __len__(self):
+        return len(self.produits)
 
-    def __repr__(self):                # affichage dans la console, les listes, le débogueur
+    # affichage technique : console,
+    # listes, débogueur
+    def __repr__(self):
         return f"Rayon({self.produits})"
 
-    def __str__(self):                 # print(rayon), str(rayon), f"{rayon}"
-        return f"Rayon de {len(self)} produits"
-
-len(Rayon(["vis", "clous"]))   # 2`,
-  mentalModel: {
-    title: 'La règle',
-    code: `# cherché dans la CLASSE
-len(x)     →  type(x).__len__(x)
-# à défaut : __repr__
-str(x)     →  type(x).__str__(x)
-# c’est ce qu’utilise sorted()
-a < b      →  type(a).__lt__(a, b)
-# c’est ce qu’utilise sum()
-a + b      →  type(a).__add__(a, b)
-# « callable » (fiche Fonctions)
-f(x)       →  type(f).__call__(f, x)`,
-    note: 'Une dunder posée sur l’objet lui-même (`r.__len__ = …`) est **ignorée** par `len()`.',
-  },
+    # affichage lisible : print, f-string
+    def __str__(self):
+        n = len(self)
+        return f"Rayon de {n} produits"`,
+  syntax: `r = Rayon(["vis", "clous"])
+# combien de produits ?
+len(r)       # 2 → Rayon.__len__(r)
+# un affichage lisible
+print(r)     # Rayon de 2 produits
+f"{r}"       # idem
+# dans une liste : __repr__
+[r]          # [Rayon(['vis', 'clous'])]`,
   simulators: traceSims(['poo-dunder', 'poo-dunder-instance']),
   comparisons: [{
+    title: 'Je veux que mon objet réponde à len(), print()… → quelle dunder ?',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['le nombre de produits du rayon', '`len(r)`', '`2`', '`len(r)` → `Rayon.__len__(r)` → `len(self.produits)`'],
+      ['idem, sans `__len__`', '`len(r)`', '`TypeError: object of type \'Rayon\' has no len()`', 'Python cherche `__len__` dans la classe : absente'],
+      ['un affichage lisible', '`print(r)`, `str(r)`, `f"{r}"`', '`Rayon de 2 produits`', '`__str__`'],
+      ['voir le rayon dans une liste', '`[r]`', '`[Rayon([\'vis\', \'clous\'])]`', 'les conteneurs et la console utilisent `__repr__`'],
+      ['afficher, sans `__str__` ni `__repr__`', '`print(r)`', '`<__main__.Rayon object at 0x…>`', 'l’affichage par défaut d’`object`'],
+    ],
+    conclusion: 'Correspondances utiles : `len(x)` → `__len__`, `str(x)` → `__str__` (à défaut `__repr__`), `a < b` → `__lt__` (utilisé par `sorted`), `a + b` → `__add__` (utilisé par `sum`), `f(x)` → `__call__`.',
+  }, {
     title: 'Ce que chaque fonction universelle emprunte à l’objet',
     headers: ['Appel', 'Méthode utilisée', 'Sans elle'],
     rows: [
@@ -88,6 +97,7 @@ r.__len__()     # 99   ← lecture ordinaire : trouve le post-it
 len(r)          # TypeError: object of type 'Rayon' has no len()`,
   }],
   pitfalls: [
+    'Une dunder posée sur l’objet lui-même (`r.__len__ = …`) est **ignorée** par `len()` : elle doit être dans la classe.',
     '`return len(self)` dans `__len__` → récursion infinie (`RecursionError`). Déléguer à une donnée : `len(self.produits)`.',
     '`__len__` qui renvoie autre chose qu’un entier → `len()` refuse le résultat (`TypeError`) : le paravent contrôle.',
     'Trier une liste d’objets sans `__lt__` → `\'<\' not supported between instances`. Ou trier avec `key=lambda o: o.attribut`.',

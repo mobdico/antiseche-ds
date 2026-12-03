@@ -16,39 +16,68 @@ export default defineFiche({
 - \`__abstractmethods__\` liste les cases qui restent « à compléter ». Vide → la classe est instanciable.
 - La classe abstraite peut garder du **code commun** (\`__init__\`, attributs, méthodes normales), hérité normalement.
 `,
-  syntax: `class Palette:
-    def __init__(self, emplacement, colis=None):
+  data: `# un colis : une référence, un poids
+class Colis:
+    def __init__(self, ref, poids):
+        self.ref = ref
+        self.poids = poids
+
+# une palette A DES colis
+class Palette:
+    def __init__(self, emplacement,
+                 colis=None):
         self.emplacement = emplacement
-        self.colis = colis if colis is not None else []   # jamais colis=[]
+        # une liste neuve par palette
+        if colis is None:
+            colis = []
+        self.colis = colis
 
     def ajouter(self, colis):
         self.colis.append(colis)
 
+    # délégation : chaque colis
+    # donne son poids
     def poids_total(self):
-        return sum(c.poids for c in self.colis)            # délégation
+        total = 0
+        for c in self.colis:
+            total += c.poids
+        return total
 
+# un contrat : tout quai DOIT savoir
 from abc import ABC, abstractmethod
-
 class Quai(ABC):
     @abstractmethod
     def charger(self): ...
-
     @abstractmethod
     def decharger(self): ...`,
-  mentalModel: {
-    title: 'La règle',
-    code: `# défaut immuable…
-def __init__(self, colis=None):
-    # …et une liste neuve par objet
-    self.colis = colis if colis is not None else []
-# délégation : chaque colis donne son poids
-sum(c.poids for c in self.colis)
-# ce qui reste à écrire ; vide = instanciable
-Classe.__abstractmethods__`,
-    note: 'Une valeur par défaut est évaluée **une seule fois**, à la définition de la fonction : une liste par défaut est donc partagée par tous les appels.',
-  },
+  syntax: `# une palette vide, puis 2 colis
+a = Palette("A-01")
+a.ajouter(Colis("C1", 12))
+a.ajouter(Colis("C2", 8))
+# le poids, calculé par les colis
+a.poids_total()       # 20
+# un quai qui remplit le contrat
+class QuaiSud(Quai):
+    def charger(self):
+        return "chargé"
+    def decharger(self):
+        return "déchargé"
+QuaiSud().charger()   # 'chargé'
+# ce qui reste à écrire (vide = OK)
+QuaiSud.__abstractmethods__`,
   simulators: traceSims(['poo-composition', 'poo-abstraction']),
   comparisons: [{
+    title: 'Je veux assembler des objets → composition et contrat',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['le poids total de la palette A-01', '`a.poids_total()`', '`20`', 'la palette demande son poids à chaque colis : 12 + 8'],
+      ['une 2ᵉ palette, vide', '`b = Palette("B-01")` puis `len(b.colis)`', '`0`', '`colis=None` → une **nouvelle** liste pour b'],
+      ['idem, avec `colis=[]` comme défaut', '`def __init__(self, emplacement, colis=[])`', 'les colis de A apparaissent dans B : `[\'C1\']`', 'la liste par défaut est créée **une seule fois** et partagée'],
+      ['créer un quai « en général »', '`Quai()`', '`TypeError: Can\'t instantiate abstract class Quai without an implementation for abstract methods \'charger\', \'decharger\'`', 'une classe abstraite est un contrat, pas un objet'],
+      ['un quai qui n’a écrit que `charger`', '`class QuaiNord(Quai):`\n`    def charger(self): …`\n`QuaiNord()`', '`TypeError: … without an implementation for abstract method \'decharger\'`', '`QuaiNord.__abstractmethods__` → `{\'decharger\'}`'],
+      ['un quai complet', '`QuaiSud().charger()`', '`\'chargé\'`', 'les 2 méthodes sont écrites : l’objet peut être créé'],
+    ],
+  }, {
     title: 'Le piège de la valeur par défaut (p1 reçoit un colis)',
     headers: ['`__init__`', '`len(p1.colis), len(p2.colis)`', '`p1.colis is p2.colis`'],
     rows: [
@@ -85,6 +114,7 @@ Le corps \`...\` (ou \`pass\`) dans la classe abstraite ne sert qu’à rendre l
 QuaiExpedition()                     # TypeError, dès l’instanciation`,
   }],
   pitfalls: [
+    'Une valeur par défaut est évaluée **une seule fois**, à la définition de la fonction : une liste par défaut est donc partagée par tous les appels.',
     '`colis=[]` (ou `{}`) comme valeur par défaut : créé **une fois**, partagé par tous les objets. Utiliser `None`.',
     'Calculer dans la palette ce qui appartient au colis : préférer la délégation (`c.poids`).',
     'Oublier de redéfinir **une seule** méthode abstraite : `TypeError: Can\'t instantiate abstract class` à la création.',
