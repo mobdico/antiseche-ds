@@ -148,35 +148,57 @@ suffixes=("_a", "_b")                       # suffixes des colonnes en double`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `pd.concat([a, b])                 # EMPILER : b sous a (colonnes alignées par NOM)
-pd.concat([a, b], axis=1)         # COLLER : b à droite de a (lignes alignées par INDEX)
-pd.merge(a, b, on="id")           # JOINDRE : associer les lignes qui ont la même CLÉ
-pd.merge(a, b, on="id", how="left")   # garder toutes les lignes de a`,
-    note: '`concat` aligne sur des **étiquettes** (noms de colonnes ou index) ; `merge` aligne sur les **valeurs** d’une colonne clé.',
+    code: `# EMPILER les mois : + de lignes
+pd.concat([janv, fev])
+# RELIER par une clé : + de colonnes
+pd.merge(ventes, magasins, on="magasin_id")
+# garder toutes les ventes
+pd.merge(ventes, magasins, on="magasin_id",
+         how="left")`,
+    note: '`concat` aligne sur des **noms** (colonnes ou index) ; `merge` aligne sur les **valeurs** d’une colonne clé.',
   },
   comparisons: [{
-    title: 'concat ou merge ?',
-    headers: ['', '`pd.concat`', '`pd.merge`'],
+    title: 'Je veux assembler deux tables… → concat ou merge ?',
+    data: `# janv et fev : même structure
+# janv
+   magasin_id  ventes
+0           1     120
+1           2      80
+# fev
+   magasin_id  ventes
+0           1     130
+1           2      70`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Question posée', '« mettre ces tables bout à bout »', '« relier ces tables par une clé »'],
-      ['Aligne sur', 'les noms de colonnes (axis=0) ou l’index (axis=1)', 'les **valeurs** de la colonne `on`'],
-      ['Nombre de tables', 'une liste, autant qu’on veut', 'deux à la fois'],
-      ['Colonne absente d’une table', 'remplie de **NaN**', '—'],
-      ['Index du résultat', 'conservé tel quel → **doublons** (0, 1, 2, 0, 1, 2) sauf `ignore_index=True`', 'renuméroté 0, 1, 2…'],
-      ['Clé en double', '—', 'chaque correspondance crée une ligne : le résultat peut **grossir**'],
-      ['Colonne de même nom hors clé', 'fusionnée dans la même colonne', 'dédoublée en `_x` et `_y` (`suffixes=`)'],
+      ['mettre les ventes de février **sous** celles de janvier', '`pd.concat([janv, fev])`', '4 lignes, index `0, 1, 0, 1`', 'les tables sont empilées ; l’index d’origine est gardé → **doublons**'],
+      ['idem, avec un index propre', '`pd.concat([janv, fev], ignore_index=True)`', 'index `0, 1, 2, 3`', 'les lignes sont renumérotées'],
+      ['empiler en gardant **de quel mois** vient chaque ligne', '`pd.concat([janv, fev], keys=["janv", "fev"])`', 'index à 2 niveaux : (`janv`, 0) … (`fev`, 1)', 'chaque table reçoit une étiquette'],
+      ['empiler un magasin qui a une colonne en plus (`remise`)', '`pd.concat([janv, nouveau], ignore_index=True)`', 'colonne `remise` : `NaN, NaN, 0.1`', 'les colonnes sont alignées par **nom** ; celles qui manquent sont remplies de NaN'],
+      ['mettre côte à côte les ventes de janvier et février **de chaque magasin**', '`pd.merge(janv, fev, on="magasin_id", suffixes=("_janv", "_fev"))`', 'colonnes `ventes_janv`, `ventes_fev` : `120, 130` / `80, 70`', 'les lignes sont reliées par `magasin_id` ; sans `suffixes` : `ventes_x`, `ventes_y`'],
     ],
-    conclusion: 'Mêmes colonnes, nouvelles lignes → `concat`. Nouvelles colonnes venues d’une autre table → `merge`.',
+    conclusion: 'Mêmes colonnes, **nouvelles lignes** → `concat`. **Nouvelles colonnes** venues d’une autre table, reliées par une clé → `merge`.',
   }, {
-    title: 'Les quatre jointures (a.id = 1, 2, 3 ; b.id = 2, 3, 4)',
-    headers: ['`how=`', 'Lignes gardées', 'id obtenus', 'NaN dans'],
+    title: 'Je veux ajouter la ville à chaque vente… → quelle jointure ?',
+    data: `# ventes
+   magasin_id  ventes
+0           1     120
+1           2      80
+2           4      95  # inconnu
+# magasins
+   magasin_id    ville
+0           1    Paris
+1           2     Lyon
+2           3   Berlin  # 0 vente`,
+    headers: ['Je veux…', 'Code', 'Lignes obtenues', 'Comment on l’obtient'],
     rows: [
-      ['`"inner"` (défaut)', 'clés présentes **des deux côtés**', '2, 3', 'nulle part'],
-      ['`"left"`', 'toutes celles de **a**', '1, 2, 3', 'colonnes de b (id 1)'],
-      ['`"right"`', 'toutes celles de **b**', '2, 3, 4', 'colonnes de a (id 4)'],
-      ['`"outer"`', 'l’**union**', '1, 2, 3, 4', 'des deux côtés'],
+      ['seulement les ventes dont le magasin est **connu**', '`pd.merge(ventes, magasins, on="magasin_id")`', 'magasins `1`, `2`', '`how="inner"` (défaut) : clés présentes **des deux côtés**'],
+      ['**toutes** les ventes, même si le magasin est inconnu', '`… how="left"`', '`1` Paris, `2` Lyon, `4` **NaN**', 'toutes les lignes de la table de gauche (ventes)'],
+      ['**tous** les magasins, même sans vente', '`… how="right"`', '`1`, `2`, `3` Berlin avec ventes **NaN**', 'toutes les lignes de la table de droite (magasins)'],
+      ['tout garder, pour un contrôle complet', '`… how="outer"`', '`1`, `2`, `3`, `4`', 'l’**union** des clés'],
+      ['repérer les ventes **sans magasin** et les magasins **sans vente**', '`… how="outer", indicator=True`', 'colonne `_merge` : `both`, `both`, `right_only` (3), `left_only` (4)', '`left_only` = seulement dans ventes ; `right_only` = seulement dans magasins'],
+      ['ajouter le vendeur, alors qu’un magasin a **deux** vendeurs', '`pd.merge(janv, vendeurs, on="magasin_id")`', 'la vente du magasin 1 apparaît **2 fois** (Ana, Bob)', 'chaque correspondance crée une ligne : le total des ventes est **gonflé**'],
     ],
-    conclusion: 'Ajouter `indicator=True` crée une colonne `_merge` (`left_only`, `both`, `right_only`) : le moyen le plus rapide de voir ce qui n’a pas trouvé de correspondance.',
+    conclusion: 'Toujours comparer `len()` avant et après une jointure : une table qui grossit signale une clé en double.',
   }],
   deepDives: [{
     title: 'Vérifier une jointure avant de lui faire confiance',
@@ -187,9 +209,10 @@ pd.merge(a, b, on="id", how="left")   # garder toutes les lignes de a`,
 - \`validate="one_to_one"\` ou \`"many_to_one"\` : pandas lève une erreur si la clé n’est pas unique là où elle devrait l’être.
 
 Une colonne entière qui reçoit un NaN passe en \`float64\` : un identifiant \`4\` devient \`4.0\`.`,
-    code: `m = pd.merge(ventes, magasins, on="id", how="left", indicator=True)
+    code: `m = pd.merge(ventes, magasins, on="magasin_id", how="left", indicator=True)
 m["_merge"].value_counts()          # left_only = ventes sans magasin connu
-pd.merge(ventes, magasins, on="id", validate="many_to_one")   # erreur si un magasin apparaît deux fois`,
+pd.merge(ventes, magasins, on="magasin_id", validate="many_to_one")
+# ↑ erreur si un magasin apparaît deux fois dans magasins`,
   }],
   related: ['pandas-agregation', 'pandas-transformer'],
   source: 'DataXp — Nettoyage et Analyse de Données avec Python, chapitre 2 (sources/pandas/dataxp-combiner-donnees.pdf)',

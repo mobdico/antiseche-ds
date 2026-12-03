@@ -36,11 +36,16 @@ p = Palette("A-12-03", ["C1", "C2"])
 p.deplacer("D-01-02")                      # = Palette.deplacer(p, "D-01-02")`,
   mentalModel: {
     title: 'La règle',
-    code: `p.deplacer(x)        # Python traduit : Palette.deplacer(p, x)  → self = p
-self.x = v           # écrit dans le tiroir de L’OBJET
-x = v                # (dans une méthode) post-it jetable : variable locale
-Palette.x = v        # écrit dans le tiroir de la CLASSE (le règlement au mur)
-cls(...)             # dans une @classmethod : la classe qui appelle`,
+    code: `# = Palette.deplacer(p, x) : self = p
+p.deplacer(x)
+# écrit dans le tiroir de L’OBJET
+self.x = v
+# dans une méthode : variable locale
+x = v
+# écrit dans le tiroir de la CLASSE
+Palette.x = v
+# dans une @classmethod : la classe qui appelle
+cls(...)`,
     note: 'Toute donnée de l’objet, lue ou écrite, passe par `self.`',
   },
   simulators: traceSims(['poo-self', 'poo-attr-classe', 'poo-classmethod']),

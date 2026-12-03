@@ -211,46 +211,69 @@ df["nouvelle_colonne"] = ...              # créer une colonne`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `masque = df["age"] > 30                 # une Series de True/False, même index que df
-df[masque]                              # garde les lignes où c’est True
-df[(df.age > 30) & (df.ville == "Lyon")]   # ET  → &   (parenthèses obligatoires)
-df[(df.age > 30) | (df.ville == "Lyon")]   # OU  → |
-df[~masque]                             # NON → ~`,
-    note: '`and`, `or`, `not` interrogent **un seul** booléen ; une Series en contient plusieurs, d’où l’erreur « truth value … is ambiguous ».',
+    code: `# True/False par magasin
+masque = df["ventes"] > 100
+# garde les lignes True
+df[masque]
+# ET
+df[(df["pays"] == "France")
+   & (df["ventes"] > 100)]
+# OU
+df[(df["pays"] == "France")
+   | (df["ventes"] > 100)]
+# NON
+df[~(df["pays"] == "France")]`,
+    note: '`and`, `or`, `not` interrogent **un seul** booléen ; une Series en contient un par ligne, d’où l’erreur « truth value … is ambiguous ».',
   },
   comparisons: [{
-    title: 'and / & : pourquoi l’un plante et l’autre marche',
-    headers: ['', '`and` `or` `not`', '`&` `|` `~`'],
+    title: 'Je veux sélectionner des magasins… → quel filtre ?',
+    data: `# df : un magasin par ligne
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7`,
+    headers: ['Je veux…', 'Code', 'Magasins gardés', 'Comment on l’obtient'],
     rows: [
-      ['Travaille sur', 'un seul booléen Python', 'chaque élément d’une Series ou d’un ndarray'],
-      ['Sur une Series', '`ValueError: The truth value of a Series is ambiguous`', 'une Series de booléens'],
-      ['Parenthèses', '—', '**obligatoires** : `&` passe avant `>` et `==`'],
-      ['Sans parenthèses', '—', '`s > 0 & s < 6` est lu `s > (0 & s) < 6` → la même `ValueError`'],
+      ['les magasins français **qui font plus de 100**', '`df[(df["pays"] == "France") & (df["ventes"] > 100)]`', 'Paris', '`&` = les **deux** conditions vraies : Lyon (80) est éliminé'],
+      ['les magasins français **ou** ceux qui font plus de 100', '`df[(df["pays"] == "France") | (df["ventes"] > 100)]`', 'Paris, Lyon, Munich', '`|` = **au moins une** condition vraie'],
+      ['tous les magasins **hors** France', '`df[~(df["pays"] == "France")]`', 'Berlin, Munich, Madrid', '`~` inverse le masque'],
+      ['les magasins de **plusieurs pays** (France, Espagne)', '`df[df["pays"].isin(["France", "Espagne"])]`', 'Paris, Lyon, Madrid', 'plus court qu’une suite de `|`'],
+      ['les magasins entre 90 et 130 de ventes', '`df[df["ventes"].between(90, 130)]`', 'Paris, Madrid', 'bornes **incluses** ; Berlin (NaN) n’est jamais gardé'],
+      ['les magasins dont les ventes **manquent**', '`df[df["ventes"].isna()]`', 'Berlin', '`df["ventes"] == np.nan` donne False partout : NaN n’est égal à rien'],
+      ['écrire `and` au lieu de `&`', '`df[(…) and (…)]`', '`ValueError: The truth value of a Series is ambiguous`', '`and` attend **un** True/False, pas une colonne entière'],
+      ['oublier les parenthèses', '`df[df["pays"] == "France" & df["ventes"] > 100]`', '`TypeError`', '`&` est calculé **avant** `==` et `>` : `"France" & df["ventes"]` n’a pas de sens'],
     ],
     conclusion: 'Dans un filtre pandas : **toujours** `&`, `|`, `~`, et chaque condition entre parenthèses.',
   }, {
-    title: 'Filtrer, garder ou remplacer : quelle méthode ?',
-    headers: ['Expression', 'Forme du résultat', 'Ce qui se passe'],
+    title: 'Je veux corriger ou étiqueter des valeurs sans supprimer de lignes → where, mask, clip, np.where',
+    data: `# la colonne df["ventes"]
+# Paris 120, Lyon 80, Berlin NaN,
+# Munich 150, Madrid 95`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`s[s > 0]`', '**moins** de lignes', 'les lignes False disparaissent'],
-      ['`s.where(s > 0)`', 'même forme', 'garde où c’est **True**, met **NaN** ailleurs'],
-      ['`s.where(s > 0, 0)`', 'même forme', 'garde où True, met **0** ailleurs'],
-      ['`s.mask(s > 0, 0)`', 'même forme', 'l’inverse : remplace où c’est **True**'],
-      ['`np.where(s > 0, "pos", "neg")`', 'même longueur, **ndarray**', 'un choix entre deux valeurs ; **l’index est perdu**'],
-      ['`s.clip(lower=0)`', 'même forme', 'borne les valeurs (négatifs → 0)'],
-      ['`s.isin([5, 8])` / `s.between(a, b)`', 'masque booléen', 'raccourcis pour « dans la liste » et « dans l’intervalle » (bornes incluses)'],
+      ['ne voir que les ventes qui atteignent l’objectif (100), les autres en blanc', '`df["ventes"].where(df["ventes"] >= 100)`', '`120, NaN, NaN, 150, NaN`', '`where` **garde** là où c’est True, met NaN ailleurs'],
+      ['idem, mais 0 au lieu de NaN', '`df["ventes"].where(df["ventes"] >= 100, 0)`', '`120, 0, 0, 150, 0`', 'Berlin aussi devient 0 : NaN ≥ 100 vaut False'],
+      ['plafonner les ventes exceptionnelles à 130', '`df["ventes"].mask(df["ventes"] > 130, 130)`', '`120, 80, NaN, 130, 95`', '`mask` **remplace** là où c’est True (Munich)'],
+      ['idem, en plus court', '`df["ventes"].clip(upper=130)`', '`120, 80, NaN, 130, 95`', 'borne haute ; `lower=` pour une borne basse'],
+      ['une colonne « objectif atteint / sous l’objectif »', '`np.where(df["ventes"] >= 100, "atteint", "sous")`', '`atteint, sous, sous, atteint, sous`', '⚠ Berlin (inconnu) est classé « sous » : traiter les NaN avant'],
+      ['remonter à 100 les petites ventes, **dans df**', '`df.loc[df["ventes"] < 100, "ventes"] = 100`', '`120, 100, NaN, 150, 100`', 'la seule écriture sûre pour modifier df : `.loc[masque, colonne]`'],
     ],
-    conclusion: '`where` **garde** ce qui est vrai ; `mask` **remplace** ce qui est vrai. Pour créer une colonne à deux valeurs, `np.where`.',
+    conclusion: '`where` **garde** ce qui est vrai ; `mask` **remplace** ce qui est vrai. Pour étiqueter en deux catégories : `np.where`, après avoir traité les NaN.',
   }],
   deepDives: [{
     title: 'Un masque s’aligne sur l’index, pas sur l’ordre',
     body: `\`df[masque]\` ne lit pas le masque « dans l’ordre » : pandas associe chaque True/False à l’**étiquette** de même nom dans \`df\`. C’est pour cela qu’un masque calculé sur \`df\` lui-même fonctionne toujours, même après un tri.
 
 Une colonne contenant un \`NaN\` passe en \`float64\` : \`pd.Series([1, None])\` donne \`[1.0, nan]\`. Et \`NaN == NaN\` vaut **False** : pour tester une valeur manquante, utiliser \`.isna()\`, jamais \`== np.nan\`.`,
-    code: `s = pd.Series([5, -2, 8, -1])
-s.where(s > 0).tolist()      # [5.0, nan, 8.0, nan]  ← passe en float à cause du NaN
-s.mask(s > 0, 0).tolist()    # [0, -2, 0, -1]
-(s == np.nan).tolist()       # [False, False, False, False]  ← toujours False`,
+    code: `(df["ventes"] > 100).tolist()
+# [True, False, False, True, False]
+# Berlin (NaN) : NaN > 100 → False
+(df["ventes"] == np.nan).tolist()
+# [False, False, False, False, False]
+df["ventes"].isna().tolist()
+# [False, False, True, False, False]`,
   }, {
     title: 'Modifier un sous-ensemble : vue, copie et pandas 3',
     body: `Pour modifier certaines lignes, une seule écriture est sûre : **\`df.loc[masque, "col"] = valeur\`**, en une seule opération.
@@ -258,9 +281,12 @@ s.mask(s > 0, 0).tolist()    # [0, -2, 0, -1]
 L’écriture enchaînée \`df[masque]["col"] = valeur\` ne modifie **jamais** \`df\` : \`df[masque]\` est un objet intermédiaire, et l’affectation porte sur lui. pandas 2 affiche \`SettingWithCopyWarning\` ; pandas 3 affiche \`ChainedAssignmentError\`.
 
 pandas 3 généralise le **Copy-on-Write** : tout objet obtenu à partir d’un autre (\`col = df["a"]\`, \`sous = df[masque]\`) se comporte comme une **copie**. Le modifier ne touche jamais \`df\`. En pandas 2, \`col.iloc[0] = 99\` modifiait encore \`df\` en silence.`,
-    code: `df.loc[df["a"] > 1, "b"] = 0      # ✔ modifie df (pandas 2 et 3)
-df[df["a"] > 1]["b"] = 0          # ✘ df inchangé + avertissement
-sous = df[df["a"] > 1].copy()     # ✔ travailler sur un extrait indépendant, sans avertissement`,
+    code: `# remonter à 100 les petites ventes
+df.loc[df["ventes"] < 100, "ventes"] = 100   # ✔
+df[df["ventes"] < 100]["ventes"] = 100       # ✘
+# ✘ : df inchangé + avertissement
+# extrait France, modifiable librement :
+fr = df[df["pays"] == "France"].copy()`,
   }],
   related: ['pandas-introduction', 'pandas-selection-avancee'],
   source: 'DataXp — Introduction à NumPy et Pandas, chapitre 4 (sources/pandas/dataxp-statistiques-filtrage-pandas.pdf)',

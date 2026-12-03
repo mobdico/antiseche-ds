@@ -34,11 +34,16 @@ export default defineFiche({
 len(Rayon(["vis", "clous"]))   # 2`,
   mentalModel: {
     title: 'La règle',
-    code: `len(x)     →  type(x).__len__(x)     # cherché dans la CLASSE
-str(x)     →  type(x).__str__(x)     # à défaut : __repr__
-a < b      →  type(a).__lt__(a, b)   # c’est ce qu’utilise sorted()
-a + b      →  type(a).__add__(a, b)  # c’est ce qu’utilise sum()
-f(x)       →  type(f).__call__(f, x) # « callable » (fiche Fonctions)`,
+    code: `# cherché dans la CLASSE
+len(x)     →  type(x).__len__(x)
+# à défaut : __repr__
+str(x)     →  type(x).__str__(x)
+# c’est ce qu’utilise sorted()
+a < b      →  type(a).__lt__(a, b)
+# c’est ce qu’utilise sum()
+a + b      →  type(a).__add__(a, b)
+# « callable » (fiche Fonctions)
+f(x)       →  type(f).__call__(f, x)`,
     note: 'Une dunder posée sur l’objet lui-même (`r.__len__ = …`) est **ignorée** par `len()`.',
   },
   simulators: traceSims(['poo-dunder', 'poo-dunder-instance']),

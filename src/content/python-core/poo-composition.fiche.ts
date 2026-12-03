@@ -37,10 +37,14 @@ class Quai(ABC):
     def decharger(self): ...`,
   mentalModel: {
     title: 'La règle',
-    code: `def __init__(self, colis=None):          # défaut immuable…
-    self.colis = colis if colis is not None else []   # …et une liste neuve par objet
-sum(c.poids for c in self.colis)         # délégation : chaque colis donne son poids
-Classe.__abstractmethods__               # ce qui reste à écrire ; vide = instanciable`,
+    code: `# défaut immuable…
+def __init__(self, colis=None):
+    # …et une liste neuve par objet
+    self.colis = colis if colis is not None else []
+# délégation : chaque colis donne son poids
+sum(c.poids for c in self.colis)
+# ce qui reste à écrire ; vide = instanciable
+Classe.__abstractmethods__`,
     note: 'Une valeur par défaut est évaluée **une seule fois**, à la définition de la fonction : une liste par défaut est donc partagée par tous les appels.',
   },
   simulators: traceSims(['poo-composition', 'poo-abstraction']),

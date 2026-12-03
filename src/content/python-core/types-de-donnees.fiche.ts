@@ -31,35 +31,48 @@ str(3.5)                    # convertir en chaîne`,
   takeaways: ['`type(x)` pour vérifier.', '`int()` tronque, `round()` arrondit.', 'Texte + nombre : `str()` ou f-string.'],
   mentalModel: {
     title: 'La règle',
-    code: `7 / 2      # 3.5   division : toujours un float
-7 // 2     # 3     division entière (arrondi vers le bas : -7 // 2 = -4)
-7 % 2      # 1     reste
-int(3.9)   # 3     tronque, n’arrondit pas
-round(2.5) # 2     arrondi « bancaire » : vers le pair
-int("3.9") # ValueError → int(float("3.9"))`,
+    code: `# texte saisi → nombre
+int("12")
+# virgule française
+float("12,5".replace(",", "."))
+# 3 équipes de 2, 1 personne seule
+7 // 2, 7 % 2
+# 3.5 : toujours un float
+7 / 2
+# arrondir À LA FIN du calcul
+round(total, 2)`,
   },
   comparisons: [{
-    title: 'Convertir : ce qui passe et ce qui casse',
-    headers: ['Appel', 'Résultat', 'À retenir'],
+    title: 'Je veux convertir une saisie… → ce qui passe et ce qui casse',
+    data: `# valeurs lues dans un formulaire ou un CSV :
+# toujours du TEXTE
+age = "12"
+# écrit à la française
+prix = "12,5"
+quantite = "3.9"`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`int("12")`', '`12`', 'chiffres seulement'],
-      ['`int("3.9")` / `int("12,5")`', '`ValueError`', 'passer par `float`, remplacer la virgule'],
-      ['`int(3.9)` / `int(-3.9)`', '`3` / `-3`', 'tronque vers zéro'],
-      ['`float("12.5")`', '`12.5`', 'le point est le séparateur décimal'],
-      ['`str(25)`', '`"25"`', 'pour coller à un texte (ou une f-string)'],
-      ['`bool("0")` / `bool("False")`', '`True` / `True`', 'toute chaîne **non vide** est vraie'],
-      ['`bool(0)` / `bool("")` / `bool([])`', '`False`', 'zéro et le « vide » sont faux'],
+      ['l’âge en nombre entier', '`int(age)`', '`12`', 'des chiffres seulement'],
+      ['le prix en nombre', '`float(prix)`', '`ValueError: could not convert string to float: \'12,5\'`', 'Python attend un **point** décimal'],
+      ['idem, en corrigeant la virgule', '`float(prix.replace(",", "."))`', '`12.5`', 'on remplace la virgule par un point'],
+      ['un entier à partir de « 3.9 »', '`int(quantite)`', '`ValueError: invalid literal for int()`', '`int` n’accepte pas de partie décimale dans un texte'],
+      ['idem, en passant par float', '`int(float(quantite))`', '`3`', '`int` **tronque** (3.9 → 3), il n’arrondit pas'],
+      ['écrire « 25 ans »', '`str(25) + " ans"` ou `f"{25} ans"`', '`"25 ans"`', '`25 + " ans"` → `TypeError: unsupported operand type(s) for +: \'int\' and \'str\'`'],
+      ['tester une case « 0 » cochée dans un formulaire', '`bool("0")`', '`True` !', 'toute chaîne **non vide** est vraie : comparer `== "0"` ou convertir avec `int` d’abord'],
     ],
   }, {
-    title: 'Les calculs qui surprennent',
-    headers: ['Expression', 'Résultat', 'Pourquoi'],
+    title: 'Je veux calculer juste → les calculs qui surprennent',
+    data: `# 7 participants, des équipes de 2
+# un panier : 0.10 € + 0.20 €`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Pourquoi'],
     rows: [
-      ['`0.1 + 0.2`', '`0.30000000000000004`', 'les décimaux sont stockés en binaire, approximativement'],
-      ['`0.1 + 0.2 == 0.3`', '`False`', 'comparer avec `round(x, 2)` ou `math.isclose`'],
-      ['`round(2.5)` / `round(3.5)`', '`2` / `4`', 'arrondi au pair, pour ne pas biaiser les sommes'],
-      ['`round(2.675, 2)`', '`2.67`', '2.675 est stocké comme 2.67499999…'],
-      ['`6 / 2`', '`3.0`', '`/` renvoie toujours un float'],
-      ['`"ab" * 3`', '`"ababab"`', '`*` répète une chaîne'],
+      ['le nombre d’**équipes complètes**', '`7 // 2`', '`3`', 'division entière (arrondi vers le bas : `-7 // 2` = −4)'],
+      ['le nombre de personnes **sans équipe**', '`7 % 2`', '`1`', 'le **reste** de la division'],
+      ['la taille moyenne d’une équipe', '`7 / 2`', '`3.5`', '`/` renvoie toujours un float (`6 / 2` → `3.0`)'],
+      ['le total du panier', '`0.1 + 0.2`', '`0.30000000000000004`', 'les décimaux sont stockés en binaire, approximativement'],
+      ['vérifier que le total vaut 0.30', '`0.1 + 0.2 == 0.3`', '`False`', 'comparer `round(x, 2) == 0.3` (→ `True`) ou `math.isclose(x, 0.3)`'],
+      ['arrondir une moyenne de 2.5', '`round(2.5)` / `round(3.5)`', '`2` / `4`', 'arrondi **au pair**, pour ne pas biaiser les sommes'],
+      ['arrondir 2.675 € au centime', '`round(2.675, 2)`', '`2.67`', '2.675 est stocké comme 2.67499999…'],
     ],
     conclusion: 'Pour de l’argent ou un affichage, arrondir **à la fin** du calcul, pas à chaque étape.',
   }],

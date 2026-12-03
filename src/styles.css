@@ -629,3 +629,6 @@ details.nav-notions[open] .chev { transform: rotate(90deg); }
 .cmp-data { margin: 0 0 14px; }
 .cmp-data-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #64748b); margin-bottom: 6px; }
 .cmp-data pre { overflow-x: auto; }
+@media (max-width: 720px) {
+  .cmp-data .code, .mental-panel .code, .deep-panel .code { font-size: 11px; line-height: 1.5; }
+}

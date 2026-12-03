@@ -46,32 +46,37 @@ resultat.reset_index()                # l'index redevient une colonne`,
     '`reset_index()` remet l’index en colonne.',
   ],
   comparisons: [{
-    title: 'Series ou DataFrame : ce qui existe et ce qui n’existe pas',
-    headers: ['', 'Series', 'DataFrame'],
+    title: 'Je veux réutiliser un résultat… → où est passée la clé ?',
+    data: `# df : un magasin par ligne
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7`,
+    headers: ['Je veux…', 'Code', 'Ce qu’on obtient', 'Comment on l’obtient'],
     rows: [
-      ['Dimensions', '1 (`.shape` = `(n,)`)', '2 (`.shape` = `(n, p)`)'],
-      ['`.index`', 'oui', 'oui'],
-      ['`.name`', 'oui (peut valoir `None`)', '**non** → `AttributeError`'],
-      ['`.columns`', '**non** → `AttributeError`', 'oui'],
-      ['`.dtype` / `.dtypes`', 'un seul `.dtype`', '`.dtypes` : un par colonne'],
-      ['`x["a"]`', 'la valeur d’étiquette `a`', 'la **colonne** `a` (une Series)'],
-      ['`len(x)`', 'nombre de valeurs', 'nombre de **lignes**'],
-      ['Passer de l’un à l’autre', '`s.to_frame()` / `s.reset_index()`', '`df["col"]`, `df.squeeze()`'],
+      ['la liste des pays, après les avoir comptés', '`vc = df["pays"].value_counts()` puis `vc.index`', '`["France", "Allemagne", "Espagne"]`', 'Series : les pays sont dans l’**index**, les nombres sont les valeurs ; `.name = "count"`'],
+      ['savoir quelles colonnes ont des trous', '`df.isnull().sum()`', 'Series : `ville 0, pays 0, ventes 1, employes 0`', 'les **noms de colonnes** passent dans l’index ; `.columns` → `AttributeError`'],
+      ['lire la colonne « pays » des ventes moyennes par pays', '`g = df.groupby("pays")["ventes"].mean()` puis `g["pays"]`', '`KeyError: \'pays\'`', 'la clé du groupby est devenue l’**index** : `g.index` donne les pays'],
+      ['un vrai tableau pays / ventes, pour un export ou un `merge`', '`g.reset_index()`', 'DataFrame, colonnes `pays`, `ventes`', '`reset_index()` remet l’index en colonne ; index 0, 1, 2'],
+      ['idem pour le comptage', '`df["pays"].value_counts().reset_index()`', 'colonnes `pays`, `count`', 'même mécanisme'],
+      ['dès le départ, garder le pays en colonne', '`df.groupby("pays", as_index=False)["ventes"].mean()`', 'colonnes `pays`, `ventes`', 'évite le `reset_index()`'],
     ],
-    conclusion: 'Une Series = **une colonne avec son index et un nom**. Un DataFrame = **plusieurs Series qui partagent le même index**.',
+    conclusion: 'Ce qu’on **regroupe** ou **compte** part dans l’index ; ce qu’on **calcule** devient les valeurs. Avant un export, un graphique ou un `merge` : `reset_index()`.',
   }, {
-    title: 'Où est passée la clé ?',
-    headers: ['Opération', 'Type', 'Index', '`.name` / `.columns`'],
+    title: 'Je veux calculer entre deux colonnes ou deux résultats → l’alignement sur l’index',
+    data: `# primes : seulement pour 2 magasins
+primes = pd.Series([10, 20],
+                   index=["a", "z"])
+# a = Paris ; z n’existe pas dans df`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`df["ville"].value_counts()`', 'Series', 'les villes (`index.name = "ville"`)', '`.name = "count"`'],
-      ['`df.isnull().sum()`', 'Series', 'les noms des colonnes', '`.name = None`'],
-      ['`df.mean(numeric_only=True)`', 'Series', 'les noms des colonnes', '`.name = None`'],
-      ['`df.groupby("ville")["age"].mean()`', 'Series', 'les villes', '`.name = "age"`'],
-      ['`df.groupby("ville")[["age"]].mean()`', 'DataFrame', 'les villes', '`.columns = ["age"]`'],
-      ['`df.groupby("ville").size()`', 'Series', 'les villes', '`.name = None`'],
-      ['`... .reset_index()`', 'DataFrame', '0, 1, 2…', 'la clé redevient une colonne'],
+      ['les ventes par employé de chaque magasin', '`df["ventes"] / df["employes"]`', 'Paris `12.0`, Lyon `13.3`, Berlin `NaN`, Munich `12.5`, Madrid `13.6`', 'même index des deux côtés : chaque magasin est divisé par **ses** employés'],
+      ['ajouter la prime aux ventes', '`df["ventes"] + primes`', '`a 130`, `b`–`e` **NaN**, `z` **NaN**', 'pandas associe les **étiquettes**, pas les positions : absent d’un côté → NaN'],
+      ['ajouter la prime, 0 pour ceux qui n’en ont pas', '`df["ventes"].add(primes, fill_value=0)`', '`a 130`, `b 80`, `d 150`, `e 95`, `z 20`, `c NaN`', '`fill_value=0` remplace l’étiquette manquante d’**un** côté ; Berlin (NaN des deux côtés) reste NaN'],
     ],
-    conclusion: 'Ce qu’on **regroupe** ou **compte** part dans l’index ; ce qu’on **calcule** devient les valeurs.',
+    conclusion: 'Un calcul entre Series **s’aligne sur l’index** : vérifier les NaN après un calcul entre deux sources différentes.',
   }],
   related: ['pandas-introduction', 'pandas-agregation', 'pandas-combiner'],
   source: 'Résultats exécutés avec pandas 3.1.1 et 2.2.3',

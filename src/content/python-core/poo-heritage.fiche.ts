@@ -30,10 +30,15 @@ isinstance(f, Palette)    # True : une PaletteFrigo EST une Palette
 PaletteFrigo.__mro__      # (PaletteFrigo, Palette, object)`,
   mentalModel: {
     title: 'La règle',
-    code: `f.methode()          # cherchée dans PaletteFrigo, puis Palette, puis object (MRO)
-super().methode()    # « la version du parent », avec le même self
-super().__init__(…)  # oublié → l’objet est à moitié construit
-for c in colis:      # polymorphisme : aucun if sur le type
+    code: `# cherchée : PaletteFrigo → Palette
+# → object (le MRO)
+f.methode()
+# « la version du parent », avec le même self
+super().methode()
+# oublié → l’objet est à moitié construit
+super().__init__(…)
+# polymorphisme : aucun if sur le type
+for c in colis:
     c.etiquette()`,
   },
   simulators: traceSims(['poo-heritage', 'poo-polymorphisme']),

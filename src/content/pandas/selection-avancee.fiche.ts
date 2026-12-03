@@ -260,34 +260,49 @@ df["nouvelle_colonne"] = valeurs        # créer une colonne`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `df.loc[étiquette]        # ce qui est ÉCRIT dans l’index (et dans .columns)
-df.iloc[position]        # le RANG : 0, 1, 2… comme dans une liste
-df.loc[10:30]            # étiquettes : 30 est INCLUS
-df.iloc[0:2]             # positions : 2 est EXCLU (comme en Python)
-df.loc[masque, "col"]    # filtrer ET choisir une colonne, en une fois`,
+    code: `# le magasin d’étiquette d
+df.loc["d"]
+# la ligne en 1ʳᵉ POSITION
+df.iloc[0]
+# a, b ET c (fin incluse)
+df.loc["a":"c"]
+# positions 0, 1 (fin exclue)
+df.iloc[0:2]
+# filtrer + choisir la colonne
+df.loc[df["ventes"] > 100, "ville"]`,
     note: 'Après un tri ou un filtre, les étiquettes restent collées aux lignes ; les positions, elles, sont recalculées.',
   },
   comparisons: [{
-    title: '.loc ou .iloc ?',
-    headers: ['', '`.loc`', '`.iloc`'],
+    title: 'Je veux récupérer des magasins… → .loc ou .iloc ?',
+    data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Sélectionne par', 'l’**étiquette** (index, nom de colonne)', 'la **position** entière (0, 1, 2…)'],
-      ['Tranche `a:b`', 'borne de fin **incluse**', 'borne de fin **exclue**'],
-      ['Index négatif `-1`', '`KeyError` (sauf si −1 est une étiquette)', 'dernière ligne'],
-      ['Colonnes', 'par nom : `df.loc[:, "age"]`', 'par numéro : `df.iloc[:, 2]`'],
-      ['Masque booléen', 'oui : `df.loc[df.age > 30]`', 'pandas 3 : oui ; pandas 2 : `NotImplementedError` avec une Series → passer `.values`'],
-      ['Affectation', '`df.loc[masque, "col"] = v` : **la** bonne façon', 'possible, mais il faut connaître les positions'],
-      ['Après `sort_values`', 'même ligne qu’avant le tri', 'la ligne qui est **maintenant** en tête'],
+      ['les ventes du magasin **d**', '`df.loc["d", "ventes"]`', '`150.0`', 'étiquette de ligne `d`, colonne `ventes`'],
+      ['les magasins **a à c**', '`df.loc["a":"c", "ville"]`', 'Paris, Lyon, **Berlin**', 'avec des étiquettes, la fin `c` est **incluse**'],
+      ['les **2 premières** lignes du tableau', '`df.iloc[0:2]`', 'Paris, Lyon', 'avec des positions, la fin `2` est **exclue**'],
+      ['le **dernier** magasin du tableau', '`df.iloc[-1]`', 'Madrid', '`df.loc[-1]` → `KeyError: -1` : aucune étiquette ne s’appelle −1'],
+      ['le **top 3** des ventes', '`df.sort_values("ventes", ascending=False).iloc[0:3]`', 'Munich, Paris, Madrid', 'après le tri, seul le **rang** compte → `.iloc` ; ou `df.nlargest(3, "ventes")`'],
+      ['la ville et les ventes des magasins à plus de 100', '`df.loc[df["ventes"] > 100, ["ville", "ventes"]]`', 'Paris 120, Munich 150', 'masque en lignes, liste de noms en colonnes'],
+      ['filtrer avec `.iloc`', '`df.iloc[df["ventes"] > 100]`', '`ValueError: iLocation based boolean indexing cannot use an indexable as a mask`', '`.iloc` n’accepte que des **positions** : filtrer avec `.loc`'],
     ],
     conclusion: 'Par défaut, raisonner en **étiquettes** (`.loc`). `.iloc` sert quand seul le rang compte : « les 3 premiers après un tri ».',
   }, {
-    title: 'Le résultat : un scalaire, une Series ou un DataFrame ?',
-    headers: ['Expression', 'Renvoie', 'Pourquoi'],
+    title: 'Je veux une valeur, une ligne ou un tableau ? (le résultat change de forme)',
+    data: `# le même df : magasins a à e`,
+    headers: ['Je veux…', 'Code', 'Renvoie', 'Pourquoi'],
     rows: [
-      ['`df.loc[10, "age"]`', 'un **scalaire** (`30`)', 'une ligne et une colonne'],
-      ['`df.loc[10]`', 'une **Series**, `.name = 10`', 'une ligne : les colonnes deviennent l’index'],
-      ['`df.loc[[10]]`', 'un **DataFrame** d’une ligne', 'une **liste** d’étiquettes garde les deux dimensions'],
-      ['`df["age"]` / `df[["age"]]`', 'Series / DataFrame', 'même règle : crochets simples ou liste'],
+      ['**un chiffre** : les ventes de Munich', '`df.loc["d", "ventes"]`', 'un **scalaire** : `150.0`', 'une ligne **et** une colonne'],
+      ['la **fiche** de Munich (toutes ses infos)', '`df.loc["d"]`', 'une **Series**, `.name = "d"`', 'une seule ligne : les noms de colonnes deviennent son index'],
+      ['Munich **sous forme de tableau**, pour l’exporter ou l’empiler', '`df.loc[["d"]]`', 'un **DataFrame** d’une ligne, shape `(1, 4)`', 'une **liste** d’étiquettes garde les deux dimensions'],
+      ['une colonne pour calculer', '`df["ventes"]`', 'Series, shape `(5,)`', 'crochets simples'],
+      ['une colonne **en tableau**', '`df[["ventes"]]`', 'DataFrame, shape `(5, 1)`', 'liste d’une colonne'],
     ],
     conclusion: 'Une étiquette seule **retire** une dimension ; une liste d’étiquettes la **garde**.',
   }],
@@ -295,13 +310,14 @@ df.loc[masque, "col"]    # filtrer ET choisir une colonne, en une fois`,
     title: 'Pourquoi df.sort_values(...).loc[0] ne donne pas la première ligne',
     body: `L’index n’est pas un numéro de ligne : c’est une **étiquette collée à la ligne**. Trier, filtrer ou mélanger déplace les lignes **avec** leur étiquette.
 
-Sur le tableau d’exemple (index 10, 20, 30, 40), après un tri par âge, \`.loc[10]\` renvoie toujours **Ana**, alors que \`.iloc[0]\` renvoie **Bob**, le plus jeune, désormais en tête.
+Sur les magasins, après un tri par ventes décroissantes, \`.loc["a"]\` renvoie toujours **Paris**, alors que \`.iloc[0]\` renvoie **Munich**, le meilleur, désormais en tête.
 
 Piège voisin : sur une Series à index entier, \`s[0]\` cherche l’**étiquette** 0, et lève une \`KeyError\` si elle n’existe pas. Pour la position, écrire \`s.iloc[0]\`.`,
-    code: `trie = df.sort_values("age")
-trie.loc[10, "nom"]     # 'Ana'  ← l’étiquette 10 a suivi sa ligne
-trie.iloc[0]["nom"]     # 'Bob'  ← le premier rang après le tri
-df.reset_index(drop=True)   # renuméroter 0, 1, 2… si on veut que les deux coïncident`,
+    code: `trie = df.sort_values("ventes", ascending=False)
+trie.loc["a", "ville"]   # 'Paris'  ← a suit sa ligne
+trie.iloc[0]["ville"]    # 'Munich' ← 1ᵉʳ après le tri
+# renuméroter 0, 1, 2… :
+trie.reset_index(drop=True)`,
   }],
   related: ['pandas-introduction', 'pandas-statistiques-filtrage'],
   source: 'DataXp — Introduction à NumPy et Pandas, chapitre 5 (sources/pandas/dataxp-selection-avancee-agregation-pandas.pdf)',

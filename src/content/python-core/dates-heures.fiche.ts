@@ -32,16 +32,22 @@ dt.timedelta(days=0, hours=0, minutes=0)        # créer une durée`,
   takeaways: ['strptime : p = parse (texte → date).', 'strftime : f = format (date → texte).', 'date − date = timedelta.'],
   mentalModel: {
     title: 'La règle',
-    code: `datetime.strptime("31/12/2024", "%d/%m/%Y")   # str  → date   (p = parse : lire)
-d.strftime("%d/%m/%Y")                      # date → str    (f = format : écrire)
-fin - debut                                 # timedelta  → .days`,
+    code: `# texte lu → date (p = parse)
+commande = datetime.strptime("31/01/2024",
+                             "%d/%m/%Y")
+# date → texte affiché (f = format)
+commande.strftime("%d/%m/%Y")
+# délai en jours
+(livraison - commande).days`,
     note: 'Tant qu’une date est un **texte**, on ne peut ni la trier correctement, ni calculer avec : `"10/01/2024" < "9/01/2024"` vaut `True`.',
   },
   comparisons: [{
     title: 'Je veux… → quel outil ?',
     data: `from datetime import datetime, timedelta
-d1 = datetime(2024, 1, 31)    # date de commande : 31 janvier 2024
-d2 = datetime(2024, 3, 15)    # date de livraison : 15 mars 2024`,
+# date de commande : 31 janvier 2024
+d1 = datetime(2024, 1, 31)
+# date de livraison : 15 mars 2024
+d2 = datetime(2024, 3, 15)`,
     headers: ['Je veux…', 'Code', 'Résultat'],
     rows: [
       ['transformer le texte « 31/01/2024 » en date', '`datetime.strptime("31/01/2024", "%d/%m/%Y")`', '`datetime(2024, 1, 31, 0, 0)`'],
@@ -57,13 +63,16 @@ d2 = datetime(2024, 3, 15)    # date de livraison : 15 mars 2024`,
     ],
     conclusion: 'Ne **jamais** comparer ou trier des dates écrites en texte : `"10/01/2024" < "9/01/2024"` vaut `True` (comparaison caractère par caractère). Convertir d’abord avec `strptime`.',
   }, {
-    title: 'strptime ou strftime ?',
-    headers: ['', '`strptime`', '`strftime`'],
+    title: 'Je veux passer du texte à la date, ou l’inverse → strptime ou strftime ?',
+    data: `commande = datetime(2024, 1, 31)
+# p = parse (lire)  : texte → date
+# f = format (écrire) : date → texte`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Sens', 'texte → **datetime**', 'datetime → **texte**'],
-      ['Mnémotechnique', '**p** comme *parse* (analyser)', '**f** comme *format* (mettre en forme)'],
-      ['Appel', '`datetime.strptime(texte, format)`', '`d.strftime(format)` : une méthode de la date'],
-      ['Le format', 'doit décrire le texte **exactement**', 'choisit l’affichage voulu'],
+      ['lire une date écrite « 31/01/2024 » dans un fichier', '`datetime.strptime("31/01/2024", "%d/%m/%Y")`', 'un `datetime`', '`%d` jour, `%m` mois, `%Y` année sur 4 chiffres : le format décrit le texte **exactement**'],
+      ['lire « 2024-01-31 » avec le mauvais format', '`datetime.strptime("2024-01-31", "%d/%m/%Y")`', '`ValueError: time data \'2024-01-31\' does not match format \'%d/%m/%Y\'`', 'il faut `"%Y-%m-%d"`'],
+      ['afficher la date de commande dans un rapport', '`commande.strftime("%d/%m/%Y")`', '`"31/01/2024"`', 'une méthode de la date ; le format choisit l’affichage'],
+      ['une étiquette « année-mois » pour regrouper', '`commande.strftime("%Y-%m")`', '`"2024-01"`', 'se trie correctement, même en texte'],
     ],
     conclusion: 'Calculer et trier sur des dates ; ne convertir en texte (`strftime`) qu’au moment d’afficher.',
   }],

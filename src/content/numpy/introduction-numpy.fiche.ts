@@ -189,11 +189,16 @@ ndarray.sum(axis=1)          # statistique le long d'un axe`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `a.mean(axis=0)     # moyenne de chaque MATIÈRE (colonne) → 3 valeurs
-a.sum(axis=1)      # total de chaque ÉLÈVE (ligne)       → 4 valeurs
-a[0:2]             # Alice et Bruno : VUE   → les modifier modifie a
-a[0:2].copy()      # Alice et Bruno : COPIE → a est protégé
-a[a[:, 0] >= 10]   # élèves ≥ 10 en maths : COPIE`,
+    code: `# moyenne par MATIÈRE → 3 valeurs
+a.mean(axis=0)
+# total par ÉLÈVE → 4 valeurs
+a.sum(axis=1)
+# Alice et Bruno : VUE (modifie a)
+a[0:2]
+# Alice et Bruno : COPIE (a protégé)
+a[0:2].copy()
+# élèves ≥ 10 en maths : COPIE
+a[a[:, 0] >= 10]`,
     note: 'L’axe indiqué est celui qui **disparaît** du résultat.',
   },
   comparisons: [{

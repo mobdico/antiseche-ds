@@ -157,38 +157,54 @@ pd.melt(df, id_vars=..., value_vars=...)   # format tidy`,
   },
   simulators: [labSim('map-apply', 'Laboratoire — map ou apply ? (exécuté par pandas)')],
   mentalModel: {
-    code: `s.map(f)  /  s.apply(f)        # Series : élément par élément
-s.map(dico)                     # Series : table de correspondance (absent → NaN)
-df.apply(f)          # axis=0   # DataFrame : f reçoit chaque COLONNE (une Series)
-df.apply(f, axis=1)             # DataFrame : f reçoit chaque LIGNE (une Series)
-df.map(f)                       # DataFrame : f reçoit chaque CELLULE
-df.replace(dico)                # DataFrame : table de correspondance`,
+    code: `# table de correspondance
+notes["eleve"].map({"Ana": "TD1"})
+# une fonction, note par note
+notes["maths"].map(mention)
+# f reçoit chaque COLONNE
+notes[["maths", "physique"]].apply(f)
+# f reçoit chaque LIGNE
+notes.apply(f, axis=1)
+# f reçoit chaque CELLULE
+notes[["maths", "physique"]].map(mention)`,
     note: 'Sur une **Series**, `map` et `apply` vont élément par élément ; seule `map` accepte une table de correspondance. Sur un **DataFrame**, `apply` travaille par colonne ou par ligne, `map` par cellule.',
   },
   comparisons: [
     {
-      title: 'sur une Series (une colonne)',
-      headers: ['', '`Series.map`', '`Series.apply`'],
+      title: 'Je veux transformer une colonne… → map ou apply ?',
+      data: `notes = pd.DataFrame({
+    "eleve":    ["Ana", "Bob", "Chloé"],
+    "maths":    [12, 8, 17],
+    "physique": [15, 13, 9],
+})
+def mention(n, seuil=10):
+    return "admis" if n >= seuil else "ajourné"`,
+      headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
-        ['Accepte', 'une fonction, un **dict**, une **Series**', 'une fonction (callable)'],
-        ['Application', 'élément par élément', 'élément par élément'],
-        ['Avec un dict', 'table de correspondance : clé → valeur', 'lu comme « **nom → fonction** » : un dict de valeurs lève `TypeError` ou `AttributeError`'],
-        ['Valeur absente du dict', 'devient **NaN**', '—'],
-        ['Arguments en plus (`x=2`)', 'pandas ≥ 3.0 seulement', 'oui (`apply(f, x=2)`)'],
+        ['affecter chaque élève à son groupe de TD', '`notes["eleve"].map({"Ana": "TD1", "Bob": "TD2"})`', '`TD1, TD2, NaN`', 'le dict sert de **table de correspondance** ; Chloé est absente → NaN'],
+        ['idem avec `apply`', '`notes["eleve"].apply({"Ana": "TD1", …})`', '`AttributeError: \'TD1\' is not a valid function`', '`apply` lit le dict comme « nom → **fonction** » : il ne fait pas de correspondance'],
+        ['la mention de chaque élève en maths', '`notes["maths"].map(mention)` ou `.apply(mention)`', '`admis, ajourné, admis`', 'la fonction est appelée sur **chaque note** : 12, 8, 17'],
+        ['la mention avec un seuil de 12', '`notes["maths"].apply(mention, seuil=12)`', '`admis, ajourné, admis`', '`apply` transmet `seuil=12` à la fonction'],
+        ['idem avec `map`', '`notes["maths"].map(mention, seuil=12)`', 'pandas 2.x : `TypeError` ; pandas ≥ 3.0 : OK', 'les arguments en plus ne sont acceptés par `map` que depuis pandas 3'],
       ],
-      conclusion: 'Les deux vont élément par élément ; la vraie différence est que **`map` accepte une table de correspondance**, `apply` non.',
+      conclusion: 'Recoder avec une **table** → `map(dict)`. Appliquer une **fonction** à chaque valeur → `map` ou `apply` (avec arguments en plus : `apply`).',
     },
     {
-      title: 'sur un DataFrame',
-      headers: ['', '`DataFrame.apply`', '`DataFrame.map` (ex-`applymap`)'],
+      title: 'Je veux transformer tout un tableau… → apply (colonne / ligne) ou map (cellule) ?',
+      data: `# les mêmes notes
+   eleve  maths  physique
+0    Ana     12        15
+1    Bob      8        13
+2  Chloé     17         9`,
+      headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
-        ['La fonction reçoit', 'une **colonne** entière (`axis=0`, défaut) ou une **ligne** (`axis=1`), sous forme de Series', 'une **cellule** (une valeur)'],
-        ['Paramètre `axis`', 'oui', 'non'],
-        ['Résultat typique', 'une Series (une valeur par colonne ou par ligne) ou un DataFrame', 'un DataFrame de même forme'],
-        ['Avec un dict', 'lu comme « colonne → fonction » (`KeyError` si la colonne n’existe pas)', '`TypeError: the first argument must be callable`'],
-        ['Table de correspondance', 'utiliser `df.replace(dico)`', 'utiliser `df.replace(dico)`'],
+        ['l’écart entre la meilleure et la pire note de **chaque matière**', '`notes[["maths", "physique"]].apply(lambda col: col.max() - col.min())`', 'maths `9`, physique `6`', 'la fonction reçoit **une colonne entière** : maths = 17 − 8'],
+        ['la meilleure note de **chaque élève**', '`notes.apply(lambda l: max(l["maths"], l["physique"]), axis=1)`', '`15, 13, 17`', '`axis=1` : la fonction reçoit **une ligne** : Ana = max(12, 15)'],
+        ['la mention pour **chaque note** du tableau', '`notes[["maths", "physique"]].map(mention)`', 'Ana : admis, admis ; Bob : ajourné, admis ; Chloé : admis, ajourné', '`map` sur un DataFrame : la fonction reçoit **chaque cellule**'],
+        ['remplacer « Bob » par « Robert » partout', '`notes.replace({"Bob": "Robert"})`', 'Ana, **Robert**, Chloé', 'sur un DataFrame, la table de correspondance passe par `replace`'],
+        ['passer un dict à `DataFrame.map`', '`notes[["maths"]].map({12: "a"})`', '`TypeError: the first argument must be callable`', '`DataFrame.map` n’accepte qu’une fonction'],
       ],
-      conclusion: 'Sur un DataFrame, **`apply` n’est pas élément par élément** : il traite une colonne ou une ligne selon `axis`. `map` traite chaque cellule, sans `axis`.',
+      conclusion: 'Avant d’écrire un `apply`, chercher la méthode toute faite : la moyenne de chaque élève, c’est `notes[["maths", "physique"]].mean(axis=1)` → `13.5, 10.5, 13.0`, sans fonction.',
     },
   ],
   deepDives: [
@@ -197,9 +213,11 @@ df.replace(dico)                # DataFrame : table de correspondance`,
       body: `Le résultat est identique, mais pour une autre raison : avec \`apply\`, \`x\` est une **colonne entière** (une Series), et \`x * 10\` est une opération **vectorisée** sur toute la colonne. Avec \`map\`, \`x\` est un **nombre**.
 
 La différence apparaît dès que la fonction n’existe que pour un type : \`df.apply(lambda x: x.upper())\` plante (\`'Series' object has no attribute 'upper'\`), alors que pour une colonne de texte il faut \`df["col"].str.upper()\` ou \`df.map(str.upper)\`.`,
-      code: `df[["age", "score"]].apply(lambda x: type(x).__name__)
-# age      Series
-# score    Series      ← la fonction a bien reçu une Series par colonne`,
+      code: `notes[["maths", "physique"]].apply(
+    lambda x: type(x).__name__)
+# maths       Series
+# physique    Series
+# ← une Series par colonne`,
     },
     {
       title: 'Ce que map et apply attendent vraiment : un callable',

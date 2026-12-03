@@ -158,38 +158,47 @@ serie.str.extractall(motif)                 # toutes les correspondances`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `s.replace("Paris", "PAR")          # remplace des valeurs ENTIÈRES (la cellule vaut "Paris")
-s.str.replace("Est", "E")          # remplace un MORCEAU de texte dans chaque cellule
-s.str.contains("aris", na=False)   # masque booléen, sans NaN
-s.str.extract(r"(\\d+)")            # le morceau capturé entre ( ) → DataFrame
-s.str.strip().str.lower()          # les méthodes .str s’enchaînent`,
+    code: `# nettoyer espaces + casse
+s.str.strip().str.title()
+# masque, sans planter sur NaN
+s.str.contains("paris", case=False, na=False)
+# sortir un morceau (code postal)
+s.str.extract(r"(\\d{5})")
+# remplace une cellule ENTIÈRE
+s.replace("PARIS", "Paris")
+# remplace un MORCEAU
+s.str.replace("-Est", "")`,
     note: '`.str` applique une méthode de chaîne à **chaque cellule** d’une colonne, et laisse passer les valeurs manquantes.',
   },
   comparisons: [{
-    title: 'replace ou str.replace ?',
-    headers: ['', '`s.replace(a, b)`', '`s.str.replace(a, b)`'],
+    title: 'Je veux nettoyer une colonne de texte saisie à la main → quelle méthode .str ?',
+    data: `# s : la ville des clients, saisie librement
+s = pd.Series([" Paris ", "PARIS", "Lyon-Est",
+               np.nan, "Marseille 13008"])`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Remplace', 'une **valeur entière** de cellule', 'un **morceau** de texte dans la cellule'],
-      ['`"Lyon-Est"` avec `("Est", "E")`', 'inchangé', '`"Lyon-E"`'],
-      ['Plusieurs remplacements', 'un dict : `{"Paris": "P", "Nice": "N"}`', 'enchaîner les appels, ou une regex'],
-      ['Regex', 'avec `regex=True`', '`regex=False` par défaut (pandas ≥ 2) ; `regex=True` pour activer'],
-      ['Marche aussi sur', 'nombres, DataFrame entier', 'colonnes de texte seulement'],
+      ['retirer les espaces et uniformiser la casse', '`s.str.strip().str.title()`', '`Paris, Paris, Lyon-Est, NaN, Marseille 13008`', '`strip` enlève les espaces au bord, `title` met une majuscule à chaque mot ; les `.str` s’enchaînent'],
+      ['compter les clients par ville, **après** nettoyage', '`s.str.strip().str.lower().value_counts()`', 'paris `2`, lyon-est `1`, marseille 13008 `1`', 'sans nettoyage, « Paris » et « PARIS » seraient comptés à part'],
+      ['repérer les clients parisiens, quelle que soit l’écriture', '`s.str.contains("paris", case=False, na=False)`', '`True, True, False, False, False`', '`case=False` ignore la casse ; `na=False` : une ville manquante compte comme « non »'],
+      ['filtrer sans `na=False`', '`s[s.str.contains("Paris")]`', 'pandas 2.x : `ValueError: Cannot mask with non-boolean array containing NA / NaN values`', 'le masque contient un NaN (ligne 3) ; pandas 3 le traite comme False'],
+      ['sortir le **code postal**', '`s.str.extract(r"(\\d{5})", expand=False)`', '`NaN, NaN, NaN, NaN, 13008`', '`\\d{5}` = 5 chiffres ; le morceau entre `( )` est récupéré, **en texte**'],
+      ['séparer la ville et le quartier', '`s.str.split("-", expand=True)`', '2 colonnes : `Lyon` | `Est` ; les autres : quartier vide', '`expand=True` → un DataFrame, une colonne par morceau'],
+    ],
+    conclusion: 'Texte en colonne → méthodes `.str`, pas de boucle ni d’`apply` : elles laissent passer les NaN au lieu de planter.',
+  }, {
+    title: 'Je veux corriger des valeurs → replace ou str.replace ?',
+    data: `# la même colonne s
+# " Paris ", "PARIS", "Lyon-Est", NaN,
+# "Marseille 13008"`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
+    rows: [
+      ['corriger la cellule « PARIS » en « Paris »', '`s.replace("PARIS", "Paris")`', '`" Paris ", "Paris", …`', '`replace` compare la **cellule entière** à « PARIS »'],
+      ['retirer « -Est » de « Lyon-Est »', '`s.str.replace("-Est", "")`', '`…, "Lyon", …`', '`str.replace` cherche un **morceau** à l’intérieur du texte'],
+      ['retirer « Lyon » avec `replace`', '`s.replace("Lyon", "")`', 'rien ne change', '« Lyon-Est » n’est pas égal à « Lyon » : `replace` ne cherche pas à l’intérieur'],
+      ['recoder plusieurs catégories d’un coup', '`s.replace({"PARIS": "Paris", "Lyon-Est": "Lyon"})`', '`" Paris ", "Paris", "Lyon", …`', 'un dict ancienne valeur → nouvelle'],
+      ['mettre en majuscules avec `apply`', '`s.apply(lambda x: str(x).upper())`', '`…, "NAN", …`', '⚠ la ville manquante devient le **texte** « NAN » : `isna()` ne la voit plus. Préférer `s.str.upper()`'],
     ],
     conclusion: 'Recoder des catégories → `replace` (ou `map`). Nettoyer l’intérieur du texte → `str.replace`.',
-  }, {
-    title: 'Les méthodes .str : ce qu’elles renvoient',
-    headers: ['Méthode', 'Renvoie', 'Exemple'],
-    rows: [
-      ['`str.lower()`, `strip()`, `replace()`', 'Series de texte', '`" Paris "` → `"paris"`'],
-      ['`str.contains(motif)`', 'Series de booléens (un masque)', '`case=False`, `na=False`, `regex=False`'],
-      ['`str.len()`', 'Series de nombres (float s’il y a un NaN)', '`"Paris"` → `5.0`'],
-      ['`str.split("-")`', 'Series de **listes**', '`"Lyon-Est"` → `["Lyon", "Est"]`'],
-      ['`str.split("-", expand=True)`', '**DataFrame**, une colonne par morceau', 'shape `(n, nb max de morceaux)`'],
-      ['`str.extract(r"(\\d+)")`', '**DataFrame** (une colonne par groupe)', '`expand=False` → Series s’il n’y a qu’un groupe'],
-      ['`str.findall(r"\\d+")`', 'Series de listes : **toutes** les occurrences', '`"a1b22"` → `["1", "22"]`'],
-      ['`str[0]`', 'le premier caractère', '`"Paris"` → `"P"`'],
-    ],
-    conclusion: 'Dans un motif, `.` veut dire « n’importe quel caractère » quand la regex est active : `str.contains(".")` est vrai partout. Pour un vrai point : `regex=False`.',
   }],
   related: ['nettoyage-pandas', 'pandas-transformer', 'pandas-combiner'],
   source: 'DataXp — Nettoyage et Analyse de Données avec Python, chapitre 4 (sources/nettoyage/dataxp-manipulation-chaines-pandas.pdf)',

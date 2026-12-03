@@ -22,17 +22,20 @@ len(), sum(), min(), max()        # fonctions intégrées`,
   simulators: traceSims(['def-appel', 'natives', 'callable']),
   comparisons: [
     {
-      title: 'callable ou pas ?',
-      headers: ['Objet', '`callable(objet)`', 'Pourquoi'],
+      title: 'Je veux passer une fonction à une autre (sorted, max, map…) → callable ou pas ?',
+      data: `noms = ["alice", "Bruno", "chloé"]
+prix = {"café": 8.5, "pain": 1.2, "lait": 0.9}
+notes = [12, 8, 17]`,
+      headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
-        ['une fonction, une `lambda`', '`True`', 'son type (`function`) définit `__call__`'],
-        ['une méthode (`str.upper`), une fonction native (`len`, `print`)', '`True`', 'idem'],
-        ['une **classe** (`MonObjet`)', '`True`', 'l’appeler **crée une instance** (`type.__call__`)'],
-        ['une instance dont la classe définit `__call__`', '`True`', '`o(5)` exécute `MonObjet.__call__(o, 5)`'],
-        ['une instance sans `__call__`', '`False`', '`o(5)` → `TypeError: \'MonObjet\' object is not callable`'],
-        ['`5`, `"texte"`, `[1, 2]`, `{}`, `None`', '`False`', 'leur type ne définit pas `__call__`'],
+        ['trier des prénoms sans tenir compte des majuscules', '`sorted(noms, key=str.lower)`', '`["alice", "Bruno", "chloé"]`', 'on passe la **fonction elle-même**, sans parenthèses : `sorted` l’appellera sur chaque nom'],
+        ['idem avec des parenthèses', '`sorted(noms, key=str.lower())`', '`TypeError: unbound method str.lower() needs an argument`', 'les parenthèses **appellent** la fonction tout de suite, sans nom à traiter'],
+        ['le produit le plus cher', '`max(prix, key=prix.get)`', '`"café"`', '`prix.get` est callable : `max` compare les prix ; sans `key`, `max(prix)` → `"pain"` (ordre alphabétique)'],
+        ['additionner, après avoir appelé une variable `sum`', '`sum = 0` … `sum(notes)`', '`TypeError: \'int\' object is not callable`', 'le nom `sum` désigne maintenant un entier : `del sum`, puis choisir un autre nom (`total`)'],
+        ['la 1ʳᵉ note, avec des parenthèses', '`notes(0)`', '`TypeError: \'list\' object is not callable`', 'une liste ne s’appelle pas : `notes[0]`'],
+        ['savoir si un objet peut être appelé', '`callable(str.lower)`, `callable(notes)`', '`True`, `False`', 'fonctions, méthodes, classes : `True` ; nombres, textes, listes : `False`'],
       ],
-      conclusion: 'Une **classe est toujours callable** ; une **instance** seulement si sa classe définit `__call__`.',
+      conclusion: 'Une fonction **sans** parenthèses = l’objet fonction, qu’on peut passer à `sorted`, `max`, `map`, `apply`. **Avec** parenthèses = son résultat.',
     },
   ],
   deepDives: [
@@ -42,18 +45,21 @@ len(), sum(), min(), max()        # fonctions intégrées`,
 
 Il y a **deux niveaux**, et c’est ce qui surprend :
 
-- \`MonObjet(...)\` : on appelle la **classe** ; c’est \`type.__call__\` qui s’exécute et **fabrique une instance**. Toute classe est donc callable.
-- \`o(...)\` : on appelle l’**instance** ; Python exécute \`type(o).__call__(o, ...)\`, c’est-à-dire \`MonObjet.__call__\`. Ça ne marche que si la classe l’a défini.
+- \`Remise(20)\` : on appelle la **classe** ; c’est \`type.__call__\` qui s’exécute et **fabrique une instance**. Toute classe est donc callable.
+- \`soldes(50)\` : on appelle l’**instance** ; Python exécute \`type(soldes).__call__(soldes, 50)\`, c’est-à-dire \`Remise.__call__\`. Ça ne marche que si la classe l’a défini.
 
 En data, cela explique les erreurs \`'int' object is not callable\` (un nom de fonction écrasé : \`sum = 0\` puis \`sum(...)\`) et pourquoi \`map\`, \`apply\` ou \`sorted(key=…)\` attendent une fonction **sans** parenthèses.`,
-      code: `class MonObjet:
-    def __call__(self, x):
-        return x * 2
+      code: `class Remise:
+    def __init__(self, pct):
+        self.pct = pct
+    def __call__(self, prix):
+        return prix * (1 - self.pct / 100)
 
-o = MonObjet()
-callable(MonObjet)   # True  ← via type.__call__ (instanciation)
-callable(o)          # True  ← via MonObjet.__call__
-o(5)                 # 10    ← Python exécute type(o).__call__(o, 5)`,
+soldes = Remise(20)  # appeler la CLASSE
+                     # → crée un objet
+soldes(50)           # 40.0 : appeler l’OBJET
+                     # → Remise.__call__
+callable(soldes)     # True`,
     },
   ],
   pitfalls: [

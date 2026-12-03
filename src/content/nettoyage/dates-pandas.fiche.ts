@@ -23,18 +23,24 @@ df["date"] + pd.DateOffset(months=1)        # + 1 mois calendaire
 df.groupby(df["date"].dt.to_period("M"))["ventes"].sum()`,
   mentalModel: {
     title: 'La règle',
-    code: `df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")   # 1. CONVERTIR, une fois
-df["date"].dt.month                     # 2. puis .dt pour lire un morceau
-df[df["date"] >= "2024-02-01"]          #    comparer à un texte ISO : OK après conversion`,
+    code: `# 1. CONVERTIR, une fois
+df["date"] = pd.to_datetime(df["date"],
+    format="%d/%m/%Y", errors="coerce")
+# 2. puis .dt pour lire un morceau
+df["date"].dt.month
+# comparer à une date ISO (après conversion)
+df[df["date"] >= "2024-02-01"]`,
     note: 'Toujours donner `format=` : sans lui, « 03/02/2024 » est lu **mois/jour** (2 mars).',
   },
   comparisons: [{
     title: 'Je veux… → quel outil ?',
-    data: `df = pd.DataFrame({
-    "date":   ["03/02/2024", "31/01/2024", "15/03/2024", "pas une date"],
-    "ventes": [100,           250,          80,           40],
-})
-# des textes jour/mois/année ; la ligne 3 est illisible`,
+    data: `# df : une vente par ligne
+# date = du TEXTE jour/mois/année
+           date  ventes
+0    03/02/2024     100
+1    31/01/2024     250
+2    15/03/2024      80
+3  pas une date      40`,
     headers: ['Je veux…', 'Code', 'Résultat (exécuté)'],
     rows: [
       ['transformer le texte en dates', '`pd.to_datetime(df["date"], format="%d/%m/%Y")`', 'dtype `datetime64[ns]` (pandas 2.x) ou `datetime64[us]` (≥ 3.0)'],

@@ -32,33 +32,47 @@ prix *= 4              # raccourci de multiplication`,
   takeaways: ['Variable = nom → objet.', 'NameError = nom jamais défini (à l’exécution).'],
   mentalModel: {
     title: 'La règle',
-    code: `a == b      # même VALEUR ?
-a is b      # même OBJET (même id) ?
-x is None   # la seule comparaison où l’on écrit « is »
-b = a       # b pointe vers le même objet que a : rien n’est copié`,
+    code: `# mêmes ARTICLES ?
+panier1 == panier2
+# le même panier (même objet) ?
+panier1 is panier2
+# le seul cas où l’on écrit « is »
+email is None
+# même panier, deux noms : rien n’est copié
+famille = panier`,
     note: 'Une variable est une **étiquette** posée sur un objet. L’affectation déplace l’étiquette ; elle ne copie jamais l’objet.',
   },
   comparisons: [{
-    title: '== ou is ?',
-    headers: ['Expression', 'Résultat', 'Pourquoi'],
+    title: 'Je veux comparer… → == ou is ?',
+    data: `panier1 = ["pain", "lait"]
+# mêmes articles
+panier2 = ["pain", "lait"]
+# client sans e-mail
+email = None`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`[1, 2] == [1, 2]`', '`True`', 'mêmes valeurs'],
-      ['`[1, 2] is [1, 2]`', '`False`', 'deux listes distinctes en mémoire'],
-      ['`1 == 1.0` / `True == 1`', '`True` / `True`', 'valeurs égales, types différents'],
-      ['`x is None`', '`True` si x vaut None', '`None` est unique : c’est l’usage recommandé de `is`'],
-      ['`int("257") is int("257")`', '`False`', 'Python ne réutilise les entiers que de −5 à 256 : ne jamais comparer des nombres avec `is`'],
+      ['savoir si deux paniers contiennent les **mêmes articles**', '`panier1 == panier2`', '`True`', '`==` compare les **valeurs**'],
+      ['savoir si c’est **le même** panier (le même objet)', '`panier1 is panier2`', '`False`', 'deux listes distinctes en mémoire, même si leur contenu est identique'],
+      ['repérer les clients sans e-mail', '`email is None`', '`True`', '`None` est unique : c’est l’usage recommandé de `is`'],
+      ['comparer deux montants, l’un entier, l’autre décimal', '`12 == 12.0`', '`True`', 'valeurs égales, types différents'],
+      ['comparer deux montants avec `is`', '`int("257") is int("257")`', '`False`', 'deux objets 257 distincts : ne **jamais** comparer des nombres avec `is`'],
     ],
-    conclusion: 'Comparer des valeurs → `==`. Tester `None` → `is None`. Rien d’autre avec `is`.',
+    conclusion: 'Comparer des valeurs → `==`. Tester l’absence de valeur → `is None`. Rien d’autre avec `is`.',
   }, {
-    title: 'Modifiable ou non : ce que fait +=',
-    headers: ['', 'Immuables : `int`, `float`, `str`, `tuple`', 'Modifiables : `list`, `dict`, `set`'],
+    title: 'Je veux modifier une valeur partagée par deux noms → modifiable ou non ?',
+    data: `panier = ["pain"]
+# le même panier
+famille = panier
+total = 10
+# le même nombre 10
+avant = total`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Peut-on changer l’objet ?', 'non : on en crée un nouveau', 'oui, sur place'],
-      ['`x += 1` / `s += "c"`', 'nouvel objet, l’étiquette est déplacée (`id` change)', '—'],
-      ['`liste += [2]`', '—', 'la **même** liste est agrandie (`id` identique)'],
-      ['Si un autre nom pointe dessus', 'il garde l’ancienne valeur', 'il **voit** la modification'],
+      ['ajouter du lait au panier', '`panier += ["lait"]`', '`famille` = `["pain", "lait"]` aussi', 'une liste est **modifiable** : la même liste est agrandie, les deux noms la voient'],
+      ['ajouter 5 € au total', '`total += 5`', '`total` = 15, `avant` = **10**', 'un nombre est **immuable** : un nouvel objet 15 est créé, seule l’étiquette `total` bouge'],
+      ['un panier indépendant pour la famille', '`famille = panier.copy()`', 'les deux paniers évoluent séparément', 'nouvelle liste'],
     ],
-    conclusion: 'Le partage d’un objet ne pose problème que s’il est **modifiable** : c’est là qu’il faut `.copy()`.',
+    conclusion: 'Immuables : `int`, `float`, `str`, `tuple`. Modifiables : `list`, `dict`, `set`. Le partage ne pose problème que pour un objet **modifiable** : c’est là qu’il faut `.copy()`.',
   }],
   related: ['python-types', 'python-listes'],
   source: 'DataXp — Introduction à la programmation Python, chapitre 2 (sources/python-core/dataxp-les-variables.pdf)',

@@ -24,34 +24,42 @@ plt.ticklabel_format(axis="y", style="plain")  # sans notation scientifique`,
   takeaways: ['Temps → axe des x.', 'Titre + labels + légende.', 'Grands nombres : `ticklabel_format(style="plain")`.'],
   mentalModel: {
     title: 'La règle',
-    code: `# style « plt » : agit sur le graphique EN COURS
-plt.plot(x, y); plt.title("…"); plt.xlabel("…")
+    code: `# « plt » : le graphique EN COURS
+plt.plot(mois, ventes)
+plt.title("Ventes 2024")
 
-# style « fig, ax » : on désigne le graphique visé
+# « fig, ax » : on vise un graphique
 fig, ax = plt.subplots()
-ax.plot(x, y); ax.set_title("…"); ax.set_xlabel("…")`,
+ax.plot(mois, ventes)
+ax.set_title("Ventes 2024")`,
     note: 'Les deux dessinent la même chose. Dès qu’il y a **plusieurs graphiques**, `fig, ax` évite de se tromper de cible.',
   },
   comparisons: [{
-    title: 'plt.… ou ax.… ?',
-    headers: ['Action', 'Style `plt`', 'Style `ax`'],
+    title: 'Je veux habiller la courbe des ventes → plt.… ou ax.… ?',
+    data: `mois   = ["janv", "févr", "mars", "avr"]
+# k€
+ventes = [120, 95, 140, 160]
+objectif = [110, 110, 130, 130]`,
+    headers: ['Je veux…', 'Style `plt`', 'Style `ax`'],
     rows: [
-      ['Tracer', '`plt.plot(x, y)`', '`ax.plot(x, y)`'],
-      ['Titre', '`plt.title("…")`', '`ax.set_title("…")`'],
-      ['Noms des axes', '`plt.xlabel` / `plt.ylabel`', '`ax.set_xlabel` / `ax.set_ylabel`'],
-      ['Limites', '`plt.xlim(0, 10)`', '`ax.set_xlim(0, 10)`'],
-      ['Graduations', '`plt.xticks(…)`', '`ax.set_xticks(…)`'],
-      ['Légende, grille', '`plt.legend()`, `plt.grid()`', '`ax.legend()`, `ax.grid()` (mêmes noms)'],
+      ['tracer l’évolution des ventes', '`plt.plot(mois, ventes)`', '`ax.plot(mois, ventes)`'],
+      ['un titre qui dit le message', '`plt.title("Ventes en hausse depuis mars")`', '`ax.set_title("Ventes en hausse depuis mars")`'],
+      ['nommer l’axe vertical, avec l’unité', '`plt.ylabel("ventes (k€)")`', '`ax.set_ylabel("ventes (k€)")`'],
+      ['faire partir l’axe de 0, pour ne pas exagérer les écarts', '`plt.ylim(0, 180)`', '`ax.set_ylim(0, 180)`'],
+      ['comparer à l’objectif, avec une légende', '`plt.plot(mois, objectif, label="objectif")` puis `plt.legend()`', '`ax.plot(…, label="objectif")` puis `ax.legend()`'],
+      ['ventes et objectif **côte à côte**, dans 2 graphiques', 'possible, mais il faut basculer avec `plt.subplot(1, 2, 1)`…', '`fig, axes = plt.subplots(1, 2)` puis `axes[0].plot(…)`, `axes[1].plot(…)`'],
     ],
     conclusion: 'Règle de passage : `plt.xxx(…)` devient `ax.set_xxx(…)` — sauf `plot`, `legend`, `grid`, `bar`, `scatter`, qui gardent leur nom.',
   }, {
-    title: 'Les erreurs du mélange',
-    headers: ['Écriture', 'Erreur réelle', 'Correction'],
+    title: 'Je voulais un titre ou deux graphiques… → les erreurs du mélange',
+    data: `fig, ax = plt.subplots()
+ax.plot(mois, ventes)`,
+    headers: ['Je voulais…', 'J’ai écrit', 'Erreur réelle', 'Correction'],
     rows: [
-      ['`ax.title("Ventes")`', '`TypeError: \'Text\' object is not callable`', '`ax.set_title("Ventes")` (`ax.title` est l’objet titre)'],
-      ['`ax.xlabel("mois")`', '`AttributeError: \'Axes\' object has no attribute \'xlabel\'`', '`ax.set_xlabel("mois")`'],
-      ['`plt.set_title("…")`', '`AttributeError: module … has no attribute \'set_title\'`', '`plt.title("…")`'],
-      ['`fig, axes = plt.subplots(1, 2)` puis `axes.plot(…)`', '`AttributeError: \'numpy.ndarray\' object has no attribute \'plot\'`', '`axes[0].plot(…)` : `axes` est un tableau d’axes'],
+      ['un titre', '`ax.title("Ventes")`', '`TypeError: \'Text\' object is not callable`', '`ax.set_title("Ventes")` (`ax.title` est l’objet titre)'],
+      ['nommer l’axe des mois', '`ax.xlabel("mois")`', '`AttributeError: \'Axes\' object has no attribute \'xlabel\'`', '`ax.set_xlabel("mois")`'],
+      ['un titre, style plt', '`plt.set_title("…")`', '`AttributeError: module … has no attribute \'set_title\'`', '`plt.title("…")`'],
+      ['deux graphiques côte à côte', '`fig, axes = plt.subplots(1, 2)` puis `axes.plot(…)`', '`AttributeError: \'numpy.ndarray\' object has no attribute \'plot\'`', '`axes[0].plot(…)` : `axes` contient **les deux** graphiques'],
     ],
   }],
   related: ['visu-nuages', 'story-changement'],

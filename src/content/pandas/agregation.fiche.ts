@@ -181,36 +181,53 @@ pivot_table(..., margins=True)             # + ligne de total "All"`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `df.groupby("ville")["age"].mean()     # Series    index = ville, .name = 'age'
-df.groupby("ville")[["age"]].mean()   # DataFrame index = ville
-df.groupby("ville", as_index=False)["age"].mean()   # ville reste une COLONNE
-df.groupby("ville").agg(moy=("age", "mean"), n=("age", "size"))   # colonnes nommées
-df.groupby("ville")["age"].transform("mean")   # même longueur que df`,
-    note: 'La clé du `groupby` **devient l’index** du résultat ; `as_index=False` ou `.reset_index()` la remet en colonne.',
+    code: `# ventes moyennes PAR pays
+df.groupby("pays")["ventes"].mean()
+# idem, pays reste une colonne
+df.groupby("pays", as_index=False)["ventes"].mean()
+# plusieurs chiffres par pays
+df.groupby("pays").agg(total=("ventes", "sum"),
+                       magasins=("ville", "size"))
+# la moyenne du pays, sur chaque magasin
+df.groupby("pays")["ventes"].transform("mean")`,
+    note: 'La colonne du `groupby` (le pays) **devient l’index** du résultat ; `as_index=False` ou `.reset_index()` la remet en colonne.',
   },
   comparisons: [{
-    title: 'Compter : value_counts, size, count, nunique',
-    headers: ['Expression', 'Renvoie', 'Compte les NaN ?', '`.name` / index'],
+    title: 'Je veux compter… → quel outil ?',
+    data: `# df : un magasin par ligne
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7
+# Berlin : ventes pas encore remontées`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`df["ville"].value_counts()`', 'Series **triée** par fréquence', 'non (`dropna=False` pour les voir)', '`.name = "count"`, index nommé `ville`'],
-      ['`df.groupby("ville").size()`', 'Series triée par **clé**', 'les lignes oui, la clé NaN non (`dropna=False`)', '`.name = None`, index nommé `ville`'],
-      ['`df.groupby("ville").count()`', '**DataFrame** : une colonne par colonne', 'non : valeurs **non manquantes** par colonne', 'colonnes = les autres colonnes'],
-      ['`df["ville"].count()`', 'un entier', 'non', '—'],
-      ['`len(df)` / `df["ville"].size`', 'un entier', 'oui', '—'],
-      ['`df["ville"].nunique()`', 'un entier : nombre de valeurs **distinctes**', 'non', '—'],
-      ['`value_counts(normalize=True)`', 'Series de proportions', 'non', '`.name = "proportion"`'],
+      ['le nombre de magasins **par pays**, du plus fréquent au moins fréquent', '`df["pays"].value_counts()`', 'France `2`, Allemagne `2`, Espagne `1`', 'compte chaque valeur de la colonne, **trié par fréquence**'],
+      ['la **part** de chaque pays dans le réseau', '`df["pays"].value_counts(normalize=True)`', 'France `0.4`, Allemagne `0.4`, Espagne `0.2`', '2 magasins sur 5 = 0.4'],
+      ['le nombre de pays **différents**', '`df["pays"].nunique()`', '`3`', 'France, Allemagne, Espagne'],
+      ['le nombre total de magasins', '`len(df)`', '`5`', 'compte les **lignes**, NaN compris'],
+      ['le nombre de magasins dont les ventes sont **remontées**', '`df["ventes"].count()`', '`4`', 'compte les valeurs **présentes** : Berlin (NaN) n’est pas compté'],
+      ['par pays : combien de magasins…', '`df.groupby("pays").size()`', 'Allemagne `2`, Espagne `1`, France `2`', 'compte les **lignes** de chaque groupe, trié par nom de pays'],
+      ['… et combien ont remonté leurs ventes', '`df.groupby("pays")["ventes"].count()`', 'Allemagne `1`, Espagne `1`, France `2`', 'Allemagne : Berlin manque → 1 ; l’écart avec `size` = les ventes manquantes'],
     ],
-    conclusion: '`size` compte les **lignes**, `count` compte les **valeurs présentes**. Leur écart = le nombre de NaN.',
+    conclusion: '`size` / `len` comptent les **lignes** ; `count` compte les **valeurs présentes**. Leur écart = le nombre de valeurs manquantes.',
   }, {
-    title: 'groupby, pivot_table ou transform ?',
-    headers: ['', '`groupby(...).agg`', '`pivot_table`', '`groupby(...).transform`'],
+    title: 'Je veux résumer par groupe… → groupby, pivot_table ou transform ?',
+    data: `# le même df : 5 magasins, colonne pays
+# France : Paris 120, Lyon 80
+# Allemagne : Berlin NaN, Munich 150
+# Espagne : Madrid 95`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Forme du résultat', 'une ligne par groupe', 'un tableau croisé : groupes en lignes **et** en colonnes', '**même nombre de lignes** que `df`'],
-      ['Usage typique', 'moyenne par ville', 'ventes par ville × mois', 'ajouter « moyenne de sa ville » à chaque ligne'],
-      ['Case sans données', '—', 'NaN (`fill_value=0`)', '—'],
-      ['Total général', '—', '`margins=True` → ligne et colonne `All`', '—'],
+      ['les ventes moyennes **par pays**', '`df.groupby("pays")["ventes"].mean()`', 'Allemagne `150`, Espagne `95`, France `100`', 'France = (120 + 80) / 2 ; Allemagne : le NaN de Berlin est ignoré → 150'],
+      ['un tableau prêt à exporter, avec le pays en **colonne**', '`df.groupby("pays", as_index=False)["ventes"].mean()`', 'colonnes `pays`, `ventes` ; index 0, 1, 2', 'même calcul, mais le pays n’est pas mis en index'],
+      ['le total des ventes **et** le nombre de magasins par pays', '`df.groupby("pays").agg(total=("ventes", "sum"), magasins=("ville", "size"))`', 'France : total `200`, magasins `2`', 'une colonne par calcul, avec le nom choisi'],
+      ['le total par pays **avec une ligne de total général**', '`df.pivot_table(values="ventes", index="pays", aggfunc="sum", margins=True)`', '… France `200`, **All `445`**', '`margins=True` ajoute la ligne `All` = 150 + 95 + 200'],
+      ['comparer **chaque magasin** à la moyenne de son pays', '`df["ventes"] - df.groupby("pays")["ventes"].transform("mean")`', 'Paris `+20`, Lyon `−20`, Munich `0`', '`transform` recopie la moyenne du pays sur chaque ligne (5 valeurs) : Paris = 120 − 100'],
     ],
-    conclusion: 'Résumer → `agg`. Croiser deux variables → `pivot_table`. Comparer chaque ligne à son groupe → `transform`.',
+    conclusion: 'Un chiffre **par groupe** → `groupby(...).agg` (ou `pivot_table` pour un tableau avec totaux). Un chiffre **par ligne**, calculé sur son groupe → `transform`.',
   }],
   deepDives: [{
     title: 'Split – apply – combine',
@@ -221,8 +238,10 @@ df.groupby("ville")["age"].transform("mean")   # même longueur que df`,
 3. **combine** : les résultats sont recollés, et **les clés deviennent l’index**.
 
 Avec \`transform\`, l’étape combine renvoie chaque résultat **à la place des lignes d’origine** : on retrouve l’index de \`df\`, ce qui permet de l’affecter directement à une nouvelle colonne.`,
-    code: `df["moy_ville"] = df.groupby("ville")["age"].transform("mean")
-df["ecart"] = df["age"] - df["moy_ville"]     # chaque personne comparée à sa ville`,
+    code: `# chaque magasin face à la moyenne de son pays
+df["moy_pays"] = df.groupby("pays")["ventes"].transform("mean")
+df["ecart"] = df["ventes"] - df["moy_pays"]
+# Paris : 120 − 100 = +20 ; Lyon : 80 − 100 = −20`,
   }],
   related: ['pandas-combiner', 'pandas-statistiques-filtrage'],
   source: 'DataXp — Nettoyage et Analyse de Données avec Python, chapitre 1 (sources/pandas/dataxp-agregation-donnees.pdf)',

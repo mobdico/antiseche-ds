@@ -197,45 +197,72 @@ df.drop_duplicates(["col1", "col2"])  # supprimer les doublons`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `df.isna().sum()            # Series : nombre de NaN PAR COLONNE
-df.isna().sum().sum()      # un nombre : total des NaN
-df.dropna()                # SUPPRIMER les lignes qui ont au moins un NaN
-df.fillna(valeur)          # REMPLACER les NaN, la forme ne change pas
-df.duplicated()            # Series de True/False : la ligne répète-t-elle une précédente ?
-df.drop_duplicates()       # SUPPRIMER ces répétitions`,
+    code: `# combien de trous PAR colonne
+df.isna().sum()
+# retirer les lignes sans âge
+df.dropna(subset=["age"])
+# boucher les trous
+df["ville"].fillna("inconnue")
+# combien de lignes en double
+df.duplicated().sum()
+df.drop_duplicates()     # les retirer`,
     note: 'Ces méthodes renvoient un **nouveau** DataFrame : sans `df = …`, rien n’est modifié.',
   },
   comparisons: [{
-    title: 'dropna ou fillna ?',
-    headers: ['', '`dropna`', '`fillna`'],
+    title: 'Je veux traiter les valeurs manquantes… → diagnostiquer, retirer ou remplacer ?',
+    data: `# df : inscriptions à un concours
+     nom   age  ville  note
+0    Ana  25.0  Paris   NaN
+1    Bob   NaN    NaN   NaN
+2  Chloé  41.0   Lyon  14.0
+3    Dan   NaN   Nice   NaN
+# note : épreuve pas encore passée`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['Effet', '**retire** des lignes (ou des colonnes)', '**remplace** les NaN'],
-      ['Forme du résultat', 'plus petite', 'identique'],
-      ['Réglages', '`how="all"`, `thresh=n`, `subset=[...]`, `axis=1`', 'une valeur, un dict par colonne, `df.mean()`…'],
-      ['Risque', 'perdre beaucoup de lignes : une seule colonne vide suffit', 'inventer des données et **écraser la variance**'],
-      ['Propager la valeur précédente', '—', '`df.ffill()` / `df.bfill()` (`fillna(method=…)` n’existe plus en pandas 3)'],
-      ['Quand', 'peu de lignes touchées, ou ligne inutilisable', 'colonne utile, valeur raisonnable à estimer'],
+      ['savoir **combien** de trous il y a dans chaque colonne', '`df.isna().sum()`', 'nom `0`, age `2`, ville `1`, note `3`', '`isna()` met True sur chaque trou, `sum()` compte les True par colonne'],
+      ['le **pourcentage** de trous par colonne', '`df.isna().mean()`', 'age `0.5`, ville `0.25`, note `0.75`', 'moyenne des True : 3 trous sur 4 = 0.75'],
+      ['garder seulement les inscrits **complets**', '`df.dropna()`', 'Chloé', 'une ligne disparaît dès qu’**un** trou est présent : on perd 3 inscrits sur 4'],
+      ['retirer seulement ceux dont **l’âge** manque', '`df.dropna(subset=["age"])`', 'Ana, Chloé', 'ne regarde que la colonne `age`'],
+      ['garder les inscrits qui ont **au moins 3** infos', '`df.dropna(thresh=3)`', 'Ana, Chloé', 'Bob et Dan n’ont que 1 et 2 valeurs présentes'],
+      ['abandonner une colonne trop vide (75 % de trous)', '`df.drop(columns="note")`', 'colonnes nom, age, ville', 'mieux que `dropna(axis=1)`, qui retirerait **toutes** les colonnes sauf `nom`'],
+      ['remplacer une ville inconnue par « inconnue »', '`df["ville"].fillna("inconnue")`', 'Paris, **inconnue**, Lyon, Nice', 'la forme ne change pas'],
+      ['estimer l’âge manquant par la moyenne', '`df["age"].fillna(df["age"].mean())`', '`25, 33, 41, 33`', '(25 + 41) / 2 = 33 ; ⚠ l’écart-type passe de 11.3 à 6.5 : les données semblent plus homogènes qu’en réalité'],
+      ['plusieurs remplacements en une fois', '`df.fillna({"ville": "inconnue", "note": 0})`', 'note : `0, 0, 14, 0`', 'un dict colonne → valeur ; ⚠ 0 n’est pas une vraie note'],
     ],
-    conclusion: 'Toujours commencer par `df.isna().sum()` : c’est le compte des NaN par colonne qui décide.',
+    conclusion: 'Toujours commencer par `df.isna().sum()` : c’est le compte des trous par colonne qui décide entre retirer, remplacer ou abandonner la colonne.',
   }, {
-    title: 'Les réglages de dropna (a = [1, NaN, 3], b = [NaN, NaN, 6])',
-    headers: ['Appel', 'Lignes gardées', 'Règle'],
+    title: 'Je veux boucher les trous d’une série temporelle → ffill, bfill ou interpolate ?',
+    data: `# temps de réponse d’un serveur
+# (1 mesure par minute)
+temps = pd.Series([10, np.nan, 14,
+                   np.nan, 12, 20])
+# 2 mesures perdues (capteur en panne)`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`dropna()`', '2', 'supprime dès qu’**un** NaN est présent (`how="any"`)'],
-      ['`dropna(how="all")`', '0, 2', 'supprime seulement les lignes **entièrement** vides'],
-      ['`dropna(subset=["a"])`', '0, 2', 'ne regarde que la colonne `a`'],
-      ['`dropna(thresh=2)`', '2', 'garde les lignes ayant **au moins 2** valeurs présentes'],
-      ['`dropna(axis=1)`', 'aucune colonne', 'supprime les **colonnes** contenant un NaN'],
+      ['reprendre la **dernière** mesure connue', '`temps.ffill()`', '`10, 10, 14, 14, 12, 20`', 'chaque trou reçoit la valeur **précédente** (*forward fill*)'],
+      ['prendre la mesure **suivante**', '`temps.bfill()`', '`10, 14, 14, 12, 12, 20`', 'chaque trou reçoit la valeur **suivante**'],
+      ['estimer le milieu entre les deux mesures voisines', '`temps.interpolate()`', '`10, 12, 14, 13, 12, 20`', '(10 + 14) / 2 = 12 ; (14 + 12) / 2 = 13'],
     ],
+    conclusion: '`fillna(method="ffill")` n’existe plus en pandas 3 : écrire `ffill()` / `bfill()` directement.',
   }, {
-    title: 'duplicated : quelles lignes sont marquées ?',
-    headers: ['Appel', 'Sur a = [1, 1, 2]', 'Signification'],
+    title: 'Je veux repérer et retirer les doublons → duplicated et drop_duplicates',
+    data: `# d : résultats saisis à la main
+   nom  ville  score
+0  Ana  Paris     12
+1  Bob   Lyon     15
+2  Ana  Paris     12  # doublon
+3  Ana   Nice      9   # une autre Ana
+4  Bob   Lyon     18  # 2ᵉ essai`,
+    headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
-      ['`duplicated()`', '`[False, True, False]`', 'la 1re occurrence est gardée (`keep="first"`)'],
-      ['`duplicated(keep="last")`', '`[True, False, False]`', 'la dernière est gardée'],
-      ['`duplicated(keep=False)`', '`[True, True, False]`', '**toutes** les occurrences sont marquées : pour les inspecter'],
-      ['`drop_duplicates(subset="a")`', 'garde les lignes 0 et 2', 'doublon jugé sur la colonne `a` seulement'],
+      ['savoir combien de lignes sont **saisies en double**', '`d.duplicated().sum()`', '`1`', 'la ligne 2 répète **toutes** les valeurs de la ligne 0'],
+      ['retirer ces copies exactes', '`d.drop_duplicates()`', 'lignes 0, 1, 3, 4', 'la **première** occurrence est gardée'],
+      ['une seule ligne par **personne** (nom + ville)', '`d.drop_duplicates(subset=["nom", "ville"])`', 'lignes 0, 1, 3', 'doublon jugé sur nom et ville seulement : le 2ᵉ score de Bob (18) disparaît'],
+      ['garder plutôt la **dernière** tentative', '`d.drop_duplicates(subset=["nom", "ville"], keep="last")`', 'lignes 2, 3, 4', 'Bob garde 18'],
+      ['**voir** toutes les lignes concernées avant de supprimer', '`d[d.duplicated(subset=["nom", "ville"], keep=False)]`', 'lignes 0, 1, 2, 4', '`keep=False` marque **toutes** les occurrences'],
+      ['garder le **meilleur** score de chaque nom', '`d.sort_values("score", ascending=False).drop_duplicates(subset="nom")`', 'Ana 12, Bob 18', 'trier d’abord : la première occurrence est alors la meilleure'],
     ],
+    conclusion: 'Avant de supprimer, regarder les doublons avec `keep=False`, et choisir **sur quelles colonnes** deux lignes sont « la même chose ».',
   }],
   deepDives: [{
     title: 'NaN n’est égal à rien, pas même à lui-même',
@@ -246,10 +273,11 @@ df.drop_duplicates()       # SUPPRIMER ces répétitions`,
 - les statistiques **ignorent** les NaN : \`mean()\` divise par le nombre de valeurs présentes, et la somme d’une colonne vide vaut \`0.0\`.
 
 \`count()\` donne le nombre de valeurs présentes, \`size\` le nombre de lignes : leur différence est exactement le nombre de NaN.`,
-    code: `s = pd.Series([1, np.nan, 3])
-s.mean()               # 2.0  ← (1 + 3) / 2, le NaN n’est pas compté
-s.count(), s.size      # (2, 3)
-s.isna().sum()         # 1`,
+    code: `df["note"].mean()    # 14.0 ← seule Chloé compte
+df["note"].count()   # 1  : notes présentes
+len(df)              # 4  : inscrits
+df[df["note"] == np.nan]   # toujours vide
+df[df["note"].isna()]      # Ana, Bob, Dan`,
   }],
   related: ['nettoyage-pandas', 'pandas-statistiques-filtrage'],
   source: 'DataXp — Nettoyage et Analyse de Données avec Python, chapitre 5 (sources/nettoyage/dataxp-valeurs-manquantes-doublons.pdf)',

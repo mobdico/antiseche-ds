@@ -33,10 +33,14 @@ export default defineFiche({
 Stock(-10)   # ValueError, dès la création`,
   mentalModel: {
     title: 'La règle',
-    code: `s.qte          # → getter     (méthode de la classe)
-s.qte = 5      # → setter     (contrôle, puis self._qte = 5)
-s._qte         # la vraie valeur, dans le tiroir de l’objet
-self._qte = …  # hors du getter/setter : CONTOURNE le contrôle`,
+    code: `# → getter     (méthode de la classe)
+s.qte
+# → setter     (contrôle, puis self._qte = 5)
+s.qte = 5
+# la vraie valeur, dans le tiroir de l’objet
+s._qte
+# hors du getter/setter : CONTOURNE le contrôle
+self._qte = …`,
     note: 'Astuce de relecture : dès qu’une classe a une property, cherche les `self._` en dehors du getter et du setter.',
   },
   simulators: traceSims(['poo-property']),
