@@ -63,7 +63,7 @@ for c in colis:      # polymorphisme : aucun if sur le type
     rows: [
       ['Une palette frigo **est une** palette ?', 'oui', 'héritage : `class PaletteFrigo(Palette)`'],
       ['Une palette **est un** colis ?', 'non : elle **a des** colis', 'composition : `self.colis = [...]` (fiche suivante)'],
-      ['Un DataFrame **a des** Series ?', 'oui', 'composition'],
+      ['Un entrepôt **a des** palettes ?', 'oui', 'composition : `self.palettes = [...]`'],
     ],
     conclusion: 'En cas de doute, préférer la composition : elle couple moins les classes.',
   }],

@@ -42,7 +42,6 @@ ax.plot(x, y); ax.set_title("…"); ax.set_xlabel("…")`,
       ['Limites', '`plt.xlim(0, 10)`', '`ax.set_xlim(0, 10)`'],
       ['Graduations', '`plt.xticks(…)`', '`ax.set_xticks(…)`'],
       ['Légende, grille', '`plt.legend()`, `plt.grid()`', '`ax.legend()`, `ax.grid()` (mêmes noms)'],
-      ['Depuis pandas', '`df.plot()` dessine sur le graphique en cours', '`df.plot(ax=ax)` : sur l’axe choisi'],
     ],
     conclusion: 'Règle de passage : `plt.xxx(…)` devient `ax.set_xxx(…)` — sauf `plot`, `legend`, `grid`, `bar`, `scatter`, qui gardent leur nom.',
   }, {

@@ -46,7 +46,7 @@ a.extend([3, 4])        # ajoute CHAQUE élément : [1, 2, 3, 4]`,
     rows: [
       ['Modifie l’original', '**oui**', 'non'],
       ['Renvoie', '`None`', 'une **nouvelle liste**'],
-      ['Accepte', 'les listes seulement (`tuple.sort` → `AttributeError`)', 'tout itérable : tuple, chaîne, dict (ses clés), Series…'],
+      ['Accepte', 'les listes seulement (`tuple.sort` → `AttributeError`)', 'tout itérable : tuple, chaîne, dict (ses clés), set…'],
       ['Options', '`key=`, `reverse=True`', '`key=`, `reverse=True`'],
       ['Piège', '`notes = notes.sort()` → `notes` vaut `None`', 'oublier de récupérer le résultat'],
     ],

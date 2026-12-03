@@ -34,12 +34,26 @@ dt.timedelta(days=0, hours=0, minutes=0)        # créer une durée`,
     title: 'La règle',
     code: `datetime.strptime("31/12/2024", "%d/%m/%Y")   # str  → date   (p = parse : lire)
 d.strftime("%d/%m/%Y")                      # date → str    (f = format : écrire)
-fin - debut                                 # timedelta  → .days
-pd.to_datetime(df["date"], format="%d/%m/%Y")   # toute une colonne
-df["date"].dt.year, .dt.month, .dt.day_name()   # .dt : seulement sur une colonne de dates`,
+fin - debut                                 # timedelta  → .days`,
     note: 'Tant qu’une date est un **texte**, on ne peut ni la trier correctement, ni calculer avec : `"10/01/2024" < "9/01/2024"` vaut `True`.',
   },
   comparisons: [{
+    title: 'Je veux… → quel outil ? (d1 = 31/01/2024, d2 = 15/03/2024)',
+    headers: ['Je veux…', 'Code', 'Résultat'],
+    rows: [
+      ['transformer le texte « 31/01/2024 » en date', '`datetime.strptime("31/01/2024", "%d/%m/%Y")`', '`datetime(2024, 1, 31, 0, 0)`'],
+      ['lire un texte qui n’est pas une date', '`datetime.strptime("pas une date", "%d/%m/%Y")`', '`ValueError: time data … does not match format`'],
+      ['le nombre de jours entre deux dates', '`(d2 - d1).days`', '`44`'],
+      ['la durée en heures', '`(d2 - d1).total_seconds() / 3600`', '`1056.0`'],
+      ['une échéance à 30 jours', '`d1 + timedelta(days=30)`', '`2024-03-01`'],
+      ['une échéance à 1 mois', '`timedelta(months=1)`', '`TypeError` : `timedelta` ne connaît pas les mois'],
+      ['l’année, le mois', '`d1.year`, `d1.month`', '`2024`, `1`'],
+      ['le jour de la semaine', '`d1.weekday()` / `d1.strftime("%A")`', '`2` (lundi = 0) / `"Wednesday"`'],
+      ['savoir quelle date est la plus ancienne', '`d1 < d2`', '`True`'],
+      ['afficher la date pour un rapport', '`d1.strftime("%d/%m/%Y")`', '`"31/01/2024"`'],
+    ],
+    conclusion: 'Ne **jamais** comparer ou trier des dates écrites en texte : `"10/01/2024" < "9/01/2024"` vaut `True` (comparaison caractère par caractère). Convertir d’abord avec `strptime`.',
+  }, {
     title: 'strptime ou strftime ?',
     headers: ['', '`strptime`', '`strftime`'],
     rows: [
@@ -47,24 +61,9 @@ df["date"].dt.year, .dt.month, .dt.day_name()   # .dt : seulement sur une colonn
       ['Mnémotechnique', '**p** comme *parse* (analyser)', '**f** comme *format* (mettre en forme)'],
       ['Appel', '`datetime.strptime(texte, format)`', '`d.strftime(format)` : une méthode de la date'],
       ['Le format', 'doit décrire le texte **exactement**', 'choisit l’affichage voulu'],
-      ['En pandas', '`pd.to_datetime(col, format=…)`', '`col.dt.strftime(…)`'],
     ],
     conclusion: 'Calculer et trier sur des dates ; ne convertir en texte (`strftime`) qu’au moment d’afficher.',
-  }, {
-    title: 'Python ou pandas pour les dates ?',
-    headers: ['Besoin', 'Python (`datetime`)', 'pandas'],
-    rows: [
-      ['Lire une date', '`datetime.strptime(s, fmt)`', '`pd.to_datetime(col, format=fmt)`'],
-      ['Valeurs invalides', '`ValueError`', '`errors="coerce"` → `NaT` (le NaN des dates)'],
-      ['« 03/02/2024 » sans format', '—', 'lu **mois/jour** : 2 mars ! `dayfirst=True` ou `format="%d/%m/%Y"`'],
-      ['Extraire l’année, le mois…', '`d.year`, `d.month`', '`col.dt.year`, `col.dt.month`, `col.dt.day_name()`'],
-      ['Écart entre deux dates', '`(d2 - d1).days`', '`(col - ref).dt.days`'],
-      ['Ajouter 30 jours', '`d + timedelta(days=30)`', '`col + pd.Timedelta(days=30)`'],
-      ['Ajouter 1 mois', '**impossible** (`timedelta` n’a pas de `months`)', '`col + pd.DateOffset(months=1)` (31 janv. → 29 févr.)'],
-      ['Regrouper par mois', '—', '`col.dt.to_period("M")` ou `resample("MS")`'],
-    ],
-    conclusion: '`.dt` ne marche que sur une colonne **déjà convertie** : sinon `Can only use .dt accessor with datetimelike values`.',
   }],
-  related: ['python-types'],
+  related: ['python-types', 'nettoyage-dates'],
   source: 'DataXp — Manipuler et analyser des données en Python, chapitre 4 (sources/python-core/dataxp-dates-et-heures-en-python.pdf)',
 });
