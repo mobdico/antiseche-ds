@@ -178,9 +178,9 @@ ndarray.sum(axis=1)          # statistique le long d'un axe`,
   ],
   pitfalls: [
     '`axis=0` donne un résultat **par colonne** (on descend les lignes), `axis=1` un résultat **par ligne**.',
-    '`a[1:3]` et `a[:, 1]` sont des **vues** : les modifier modifie `a`.',
-    '`liste * 2` répète la liste ; `np.array(liste) * 2` multiplie chaque valeur.',
-    'Un ndarray n’a **qu’un seul dtype** : mélanger texte et nombres convertit tout en texte.',
+    '`a[0:2]` (des élèves) et `a[:, 0]` (une matière) sont des **vues** : corriger une note dedans corrige aussi `a`. Ajouter `.copy()` avant de modifier.',
+    'Passer des notes sur 20 à des notes sur 100 : `notes * 5` répète une **liste** 5 fois, mais multiplie chaque valeur d’un **ndarray**.',
+    'Un ndarray n’a **qu’un seul dtype** : mettre les prénoms dans le tableau des notes convertit **toutes les notes en texte**.',
   ],
   takeaways: [
     '`a[lignes, colonnes]`, `:` = tout.',
@@ -189,12 +189,11 @@ ndarray.sum(axis=1)          # statistique le long d'un axe`,
   ],
   mentalModel: {
     title: 'La règle',
-    code: `m.sum(axis=0)     # ÉCRASE les lignes   → un résultat par COLONNE  (shape (3,))
-m.sum(axis=1)     # ÉCRASE les colonnes → un résultat par LIGNE    (shape (2,))
-a[1:4]            # tranche      → VUE   (modifier b modifie a)
-a[[1, 2, 3]]      # liste        → COPIE
-a[a > 2]          # masque       → COPIE
-a[1:4].copy()     # copie explicite`,
+    code: `a.mean(axis=0)     # moyenne de chaque MATIÈRE (colonne) → 3 valeurs
+a.sum(axis=1)      # total de chaque ÉLÈVE (ligne)       → 4 valeurs
+a[0:2]             # Alice et Bruno : VUE   → les modifier modifie a
+a[0:2].copy()      # Alice et Bruno : COPIE → a est protégé
+a[a[:, 0] >= 10]   # élèves ≥ 10 en maths : COPIE`,
     note: 'L’axe indiqué est celui qui **disparaît** du résultat.',
   },
   comparisons: [{
@@ -228,31 +227,37 @@ a >= 10   # True si note ≥ 10
     ],
     conclusion: 'Un résultat **par matière** (colonne) → `axis=0`, on descend. Un résultat **par élève** (ligne) → `axis=1`, on traverse. L’axe indiqué est celui qui **disparaît**.',
   }, {
-    title: 'Vue ou copie ? (résultat de b[0] = 99 sur a)',
-    headers: ['Opération', 'Résultat', '`a` modifié ?'],
+    title: 'Je veux… → est-ce que je risque d’abîmer les notes d’origine ? (vue ou copie)',
+    data: `# toujours les notes a
+# test sur chaque extrait b :
+# on corrige une note dans b…
+b[0, 0] = 20
+# …puis on relit Alice en maths
+a[0, 0]   # 12 = intact, 20 = abîmé`,
+    headers: ['Je veux…', 'Code', 'Vue ou copie', 'Après `b[0, 0] = 20`, `a[0, 0]` vaut'],
     rows: [
-      ['`b = a[1:4]`', '**vue**', 'oui'],
-      ['`b = a.reshape(2, 3)` / `a.T`', '**vue**', 'oui'],
-      ['`b = m.ravel()`', 'vue si possible', 'oui sur `m`, non sur `m.T` (copie)'],
-      ['`b = a[[1, 2, 3]]`', '**copie**', 'non'],
-      ['`b = a[a > 2]`', '**copie**', 'non'],
-      ['`b = m.flatten()`', '**copie** (toujours)', 'non'],
-      ['`b = a[1:4].copy()`', '**copie**', 'non'],
+      ['regarder les notes d’Alice et Bruno (les 2 premières lignes)', '`b = a[0:2]`', '**vue** : b est une fenêtre sur a', '`20` : **la note d’origine est modifiée**'],
+      ['corriger les notes d’Alice et Bruno **sans toucher** au tableau d’origine', '`b = a[0:2].copy()`', 'copie', '`12`'],
+      ['garder les élèves qui ont la moyenne en maths', '`b = a[a[:, 0] >= 10]`', 'copie (un masque copie toujours)', '`12` ; b = Alice, Chloé, David'],
+      ['choisir des élèves précis : Alice et Chloé', '`b = a[[0, 2]]`', 'copie (une liste d’indices copie toujours)', '`12`'],
+      ['mettre les 12 notes de la classe **dans une seule liste**, pour trouver le top 3 ou tracer un histogramme', '`b = a.ravel()`', '**vue**', '`20` : attention, comme une tranche'],
+      ['idem, mais pour pouvoir modifier la liste librement', '`b = a.flatten()`', 'copie (toujours)', '`12`'],
     ],
-    conclusion: 'Tranche et changement de forme → **vue**. Liste d’indices ou masque → **copie**. Pour en être sûr : `np.shares_memory(a, b)`.',
+    conclusion: 'Je veux seulement **lire** : vue ou copie, peu importe. Je veux **modifier** un extrait → `.copy()` si l’original doit rester intact. Exemple de liste unique : top 3 de la classe = `np.sort(a.ravel())[-3:]` → `[15, 16, 17]`.',
   }],
   deepDives: [{
     title: 'Pourquoi une tranche NumPy partage la mémoire',
     body: `Un \`ndarray\` est un **bloc de mémoire** contigu plus une description : la \`shape\`, le \`dtype\` et les **strides** (le nombre d’octets à sauter pour passer à l’élément suivant sur chaque axe).
 
-Une tranche \`a[1:4]\` ne copie rien : NumPy crée un nouvel objet qui pointe **dans le même bloc**, avec un autre point de départ. C’est instantané, même sur des millions de valeurs. Son attribut \`.base\` désigne le tableau d’origine.
+Une tranche \`a[0:2]\` (Alice et Bruno) ne copie rien : NumPy crée un nouvel objet qui pointe **dans le même bloc**, avec un autre point de départ. C’est instantané, même sur des millions de valeurs. Son attribut \`.base\` désigne le tableau d’origine.
 
 Une liste d’indices ou un masque peut désigner des éléments dispersés, sans pas régulier : NumPy est obligé de **copier** les valeurs choisies dans un nouveau bloc (\`.base\` vaut \`None\`).`,
-    code: `a = np.arange(6)
-b = a[1:4];       b[0] = 99;   a   # [0, 99, 2, 3, 4, 5]
-c = a[[1, 2]];    c[0] = -1;   a   # inchangé
-b.base is a, c.base is None        # (True, True)
-np.shares_memory(a, b)             # True`,
+    code: `b = a[0:2]        # Alice et Bruno, sans copie
+b[0, 0] = 20
+a[0, 0]           # 20 : c’est le même bloc de mémoire
+c = a[[0, 2]]     # Alice et Chloé : copie
+b.base is a       # True : b « emprunte » la mémoire de a
+c.base is None    # True : c a son propre bloc`,
   }],
   related: ['numpy-indexation-booleenne', 'pandas-introduction'],
   source: 'DataXp — Introduction à NumPy et Pandas, chapitre 1 (sources/numpy/dataxp-introduction-numpy.pdf)',
