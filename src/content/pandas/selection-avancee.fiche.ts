@@ -196,12 +196,25 @@ export default defineFiche({
 - **Alignement d’index** : quand on affecte une Series à une nouvelle colonne, pandas aligne automatiquement les valeurs selon les étiquettes d’index, et remplit les étiquettes manquantes avec NaN.
 `,
   useCase: 'Extraire des lignes par leur rang (top 3 après un tri), filtrer sur plusieurs critères à la fois, ajouter une colonne calculée ailleurs.',
-  syntax: `df.iloc[ligne, colonne]                 # sélectionner par position
-df.iloc[:, 0]                           # colonne entière par position
-colonne.isnull()                        # masque des valeurs manquantes
-(condition1) & (condition2)             # combiner des conditions
-df.sort_values(colonne, ascending=False)  # trier
-df["nouvelle_colonne"] = valeurs        # créer une colonne`,
+  data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7
+# Berlin : ventes pas encore remontées`,
+  syntax: `# le magasin d’étiquette d
+df.loc["d"]
+# la ligne en 1ʳᵉ POSITION
+df.iloc[0]
+# a, b ET c (fin incluse)
+df.loc["a":"c"]
+# positions 0, 1 (fin exclue)
+df.iloc[0:2]
+# filtrer + choisir la colonne
+df.loc[df["ventes"] > 100, "ville"]`,
   simulator: {
     title: 'Simulateur — .loc ou .iloc ?',
     params: [
@@ -253,35 +266,13 @@ df["nouvelle_colonne"] = valeurs        # créer une colonne`,
     'Oublier les parenthèses : `df["a"] == 1 & df["b"] > 2` → `TypeError` (priorité de `&`).',
     'Affecter une Series d’index différent produit des **NaN silencieux**.',
   ],
-  takeaways: [
+  takeaways: ['Après un tri ou un filtre, les étiquettes restent collées aux lignes ; les positions, elles, sont recalculées.', 
     '`loc` = étiquette (fin incluse), `iloc` = position (fin exclue).',
     '`(cond1) & (cond2)`, `(cond1) | (cond2)`, `~(cond)` — toujours avec parenthèses.',
     'Series → alignée par étiquette ; liste → par position.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# le magasin d’étiquette d
-df.loc["d"]
-# la ligne en 1ʳᵉ POSITION
-df.iloc[0]
-# a, b ET c (fin incluse)
-df.loc["a":"c"]
-# positions 0, 1 (fin exclue)
-df.iloc[0:2]
-# filtrer + choisir la colonne
-df.loc[df["ventes"] > 100, "ville"]`,
-    note: 'Après un tri ou un filtre, les étiquettes restent collées aux lignes ; les positions, elles, sont recalculées.',
-  },
   comparisons: [{
     title: 'Je veux récupérer des magasins… → .loc ou .iloc ?',
-    data: `# df : un magasin par ligne
-# l’index (a, b, c…) = étiquettes
-    ville       pays  ventes  employes
-a   Paris     France   120.0        10
-b    Lyon     France    80.0         6
-c  Berlin  Allemagne     NaN         8
-d  Munich  Allemagne   150.0        12
-e  Madrid    Espagne    95.0         7`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['les ventes du magasin **d**', '`df.loc["d", "ventes"]`', '`150.0`', 'étiquette de ligne `d`, colonne `ventes`'],
@@ -295,7 +286,6 @@ e  Madrid    Espagne    95.0         7`,
     conclusion: 'Par défaut, raisonner en **étiquettes** (`.loc`). `.iloc` sert quand seul le rang compte : « les 3 premiers après un tri ».',
   }, {
     title: 'Je veux une valeur, une ligne ou un tableau ? (le résultat change de forme)',
-    data: `# le même df : magasins a à e`,
     headers: ['Je veux…', 'Code', 'Renvoie', 'Pourquoi'],
     rows: [
       ['**un chiffre** : les ventes de Munich', '`df.loc["d", "ventes"]`', 'un **scalaire** : `150.0`', 'une ligne **et** une colonne'],

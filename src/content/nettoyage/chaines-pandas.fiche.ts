@@ -110,12 +110,22 @@ export default defineFiche({
 - Les méthodes vectorisées **excluent automatiquement les valeurs manquantes** du calcul, contrairement à \`apply()\` qui les traite comme la chaîne \`nan\`.
 `,
   useCase: 'Repérer les lignes qui mentionnent un mot-clé, extraire un numéro de version, une année ou un code postal d’une colonne de texte libre.',
-  syntax: `pd.merge(left=df1, right=df2, how="left",
-         left_on="col1", right_on="col2")   # clés de noms différents
-serie.str.methode()                         # méthodes de chaînes
-serie.str.contains(motif, na=False)         # chercher sans planter sur NaN
-serie.str.extract(motif)                    # première correspondance
-serie.str.extractall(motif)                 # toutes les correspondances`,
+  data: `# s : la ville des clients,
+# saisie librement
+s = pd.Series([" Paris ", "PARIS",
+               "Lyon-Est", np.nan,
+               "Marseille 13008"])`,
+  syntax: `# nettoyer espaces + casse
+s.str.strip().str.title()
+# masque, sans planter sur NaN
+s.str.contains("paris", case=False,
+               na=False)
+# sortir un morceau (code postal)
+s.str.extract(r"(\\d{5})")
+# remplace une cellule ENTIÈRE
+s.replace("PARIS", "Paris")
+# remplace un MORCEAU
+s.str.replace("-Est", "")`,
   simulator: {
     title: 'Simulateur — str.contains et les valeurs manquantes',
     params: [
@@ -151,30 +161,13 @@ serie.str.extractall(motif)                 # toutes les correspondances`,
     '`extract()` exige au moins un **groupe** entre parenthèses dans le motif.',
     '`apply(str)` transforme NaN en texte « nan » : la valeur manquante devient invisible.',
   ],
-  takeaways: [
+  takeaways: ['`.str` applique une méthode de chaîne à **chaque cellule** d’une colonne, et laisse passer les valeurs manquantes.', 
     'Texte en colonne → méthodes `.str`, pas de boucle ni d’`apply`.',
     '`contains(motif, na=False)` pour filtrer.',
     '`extract` = 1ʳᵉ correspondance ; `extractall` = toutes.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# nettoyer espaces + casse
-s.str.strip().str.title()
-# masque, sans planter sur NaN
-s.str.contains("paris", case=False, na=False)
-# sortir un morceau (code postal)
-s.str.extract(r"(\\d{5})")
-# remplace une cellule ENTIÈRE
-s.replace("PARIS", "Paris")
-# remplace un MORCEAU
-s.str.replace("-Est", "")`,
-    note: '`.str` applique une méthode de chaîne à **chaque cellule** d’une colonne, et laisse passer les valeurs manquantes.',
-  },
   comparisons: [{
     title: 'Je veux nettoyer une colonne de texte saisie à la main → quelle méthode .str ?',
-    data: `# s : la ville des clients, saisie librement
-s = pd.Series([" Paris ", "PARIS", "Lyon-Est",
-               np.nan, "Marseille 13008"])`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['retirer les espaces et uniformiser la casse', '`s.str.strip().str.title()`', '`Paris, Paris, Lyon-Est, NaN, Marseille 13008`', '`strip` enlève les espaces au bord, `title` met une majuscule à chaque mot ; les `.str` s’enchaînent'],
@@ -187,9 +180,6 @@ s = pd.Series([" Paris ", "PARIS", "Lyon-Est",
     conclusion: 'Texte en colonne → méthodes `.str`, pas de boucle ni d’`apply` : elles laissent passer les NaN au lieu de planter.',
   }, {
     title: 'Je veux corriger des valeurs → replace ou str.replace ?',
-    data: `# la même colonne s
-# " Paris ", "PARIS", "Lyon-Est", NaN,
-# "Marseille 13008"`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['corriger la cellule « PARIS » en « Paris »', '`s.replace("PARIS", "Paris")`', '`" Paris ", "Paris", …`', '`replace` compare la **cellule entière** à « PARIS »'],

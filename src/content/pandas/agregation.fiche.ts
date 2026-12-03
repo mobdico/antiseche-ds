@@ -133,13 +133,26 @@ export default defineFiche({
 - Le paramètre **\`margins=True\`** de \`pivot_table()\` ajoute une ligne **All** contenant le résultat de l’agrégation sur l’ensemble des données.
 `,
   useCase: 'Ventes moyennes par pays, nombre de clients par segment, tableau croisé avec total général.',
-  syntax: `df.groupby("col")                          # créer un objet GroupBy
-GroupBy.get_group("valeur")                # sélectionner un groupe précis
-GroupBy.mean(numeric_only=True)            # moyenne par groupe
-GroupBy.agg([np.mean, np.max])             # plusieurs agrégations
-                                           # (recommandé : agg(["mean", "max"]))
-df.pivot_table(values, index, aggfunc)     # tableau croisé
-pivot_table(..., margins=True)             # + ligne de total "All"`,
+  data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7
+# Berlin : ventes pas encore remontées`,
+  syntax: `# découper par pays
+g = df.groupby("pays")
+# ventes moyennes PAR pays
+g["ventes"].mean()
+# plusieurs chiffres par pays
+g.agg(total=("ventes", "sum"),
+      magasins=("ville", "size"))
+# la moyenne du pays, sur chaque ligne
+g["ventes"].transform("mean")
+# le pays redevient une colonne
+g["ventes"].mean().reset_index()`,
   simulator: {
     title: 'Simulateur — groupby pas à pas',
     params: [
@@ -174,34 +187,13 @@ pivot_table(..., margins=True)             # + ligne de total "All"`,
     'La ligne `All` de `margins=True` agrège **toutes les lignes**, ce n’est pas la moyenne des moyennes.',
     '`agg([np.mean])` → `FutureWarning` en pandas 2.x : préférer `agg(["mean"])`.',
   ],
-  takeaways: [
+  takeaways: ['La colonne du `groupby` (le pays) **devient l’index** du résultat ; `as_index=False` ou `.reset_index()` la remet en colonne.', 
     'split → apply → combine.',
     'GroupBy = paresseux, rien n’est calculé avant l’appel d’une fonction.',
     'Résultat indexé par les **clés de groupe**, triées.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# ventes moyennes PAR pays
-df.groupby("pays")["ventes"].mean()
-# idem, pays reste une colonne
-df.groupby("pays", as_index=False)["ventes"].mean()
-# plusieurs chiffres par pays
-df.groupby("pays").agg(total=("ventes", "sum"),
-                       magasins=("ville", "size"))
-# la moyenne du pays, sur chaque magasin
-df.groupby("pays")["ventes"].transform("mean")`,
-    note: 'La colonne du `groupby` (le pays) **devient l’index** du résultat ; `as_index=False` ou `.reset_index()` la remet en colonne.',
-  },
   comparisons: [{
     title: 'Je veux compter… → quel outil ?',
-    data: `# df : un magasin par ligne
-    ville       pays  ventes  employes
-a   Paris     France   120.0        10
-b    Lyon     France    80.0         6
-c  Berlin  Allemagne     NaN         8
-d  Munich  Allemagne   150.0        12
-e  Madrid    Espagne    95.0         7
-# Berlin : ventes pas encore remontées`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['le nombre de magasins **par pays**, du plus fréquent au moins fréquent', '`df["pays"].value_counts()`', 'France `2`, Allemagne `2`, Espagne `1`', 'compte chaque valeur de la colonne, **trié par fréquence**'],
@@ -215,10 +207,6 @@ e  Madrid    Espagne    95.0         7
     conclusion: '`size` / `len` comptent les **lignes** ; `count` compte les **valeurs présentes**. Leur écart = le nombre de valeurs manquantes.',
   }, {
     title: 'Je veux résumer par groupe… → groupby, pivot_table ou transform ?',
-    data: `# le même df : 5 magasins, colonne pays
-# France : Paris 120, Lyon 80
-# Allemagne : Berlin NaN, Munich 150
-# Espagne : Madrid 95`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['les ventes moyennes **par pays**', '`df.groupby("pays")["ventes"].mean()`', 'Allemagne `150`, Espagne `95`, France `100`', 'France = (120 + 80) / 2 ; Allemagne : le NaN de Berlin est ignoré → 150'],

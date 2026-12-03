@@ -109,13 +109,35 @@ export default defineFiche({
 - \`pd.merge()\` peut joindre deux DataFrames sur une **colonne commune** avec \`on\`, ou sur leur **index** avec \`left_index=True\` et \`right_index=True\`.
 `,
   useCase: 'Réunir des exports mensuels de même format (concat) ; enrichir une table de ventes avec les informations des magasins (merge).',
-  syntax: `pd.concat([df1, df2])                       # combiner verticalement
-pd.concat([df1, df2], axis=1)               # combiner horizontalement
-pd.concat([df1, df2], ignore_index=True)    # réinitialiser l'index
-pd.merge(left=df1, right=df2, on="col")     # joindre sur une colonne
-how="left"                                  # type de jointure
-left_index=True, right_index=True           # joindre sur l'index
-suffixes=("_a", "_b")                       # suffixes des colonnes en double`,
+  data: `# janv et fev : même structure
+# janv
+   magasin_id  ventes
+0           1     120
+1           2      80
+# fev
+   magasin_id  ventes
+0           1     130
+1           2      70
+
+# ventes (avril)
+   magasin_id  ventes
+0           1     120
+1           2      80
+2           4      95  # inconnu
+# magasins
+   magasin_id    ville
+0           1    Paris
+1           2     Lyon
+2           3   Berlin  # 0 vente`,
+  syntax: `# EMPILER les mois : + de lignes
+pd.concat([janv, fev],
+          ignore_index=True)
+# RELIER par une clé : + de colonnes
+pd.merge(ventes, magasins,
+         on="magasin_id")
+# garder toutes les ventes
+pd.merge(ventes, magasins,
+         on="magasin_id", how="left")`,
   simulator: {
     title: 'Simulateur — pd.merge et le paramètre how',
     params: [
@@ -141,33 +163,13 @@ suffixes=("_a", "_b")                       # suffixes des colonnes en double`,
     'Un NaN introduit par une jointure convertit une colonne d’entiers en **float**.',
     'Colonnes de même nom hors clé → suffixes `_x` / `_y` par défaut (personnalisables avec `suffixes`).',
   ],
-  takeaways: [
+  takeaways: ['`concat` aligne sur des **noms** (colonnes ou index) ; `merge` aligne sur les **valeurs** d’une colonne clé.', 
     'concat = empiler / juxtaposer ; merge = associer sur une **clé**.',
     'inner = intersection, left = tout à gauche, right = tout à droite, outer = union.',
     'Vérifier `len(res)` après chaque jointure.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# EMPILER les mois : + de lignes
-pd.concat([janv, fev])
-# RELIER par une clé : + de colonnes
-pd.merge(ventes, magasins, on="magasin_id")
-# garder toutes les ventes
-pd.merge(ventes, magasins, on="magasin_id",
-         how="left")`,
-    note: '`concat` aligne sur des **noms** (colonnes ou index) ; `merge` aligne sur les **valeurs** d’une colonne clé.',
-  },
   comparisons: [{
     title: 'Je veux assembler deux tables… → concat ou merge ?',
-    data: `# janv et fev : même structure
-# janv
-   magasin_id  ventes
-0           1     120
-1           2      80
-# fev
-   magasin_id  ventes
-0           1     130
-1           2      70`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['mettre les ventes de février **sous** celles de janvier', '`pd.concat([janv, fev])`', '4 lignes, index `0, 1, 0, 1`', 'les tables sont empilées ; l’index d’origine est gardé → **doublons**'],
@@ -179,16 +181,6 @@ pd.merge(ventes, magasins, on="magasin_id",
     conclusion: 'Mêmes colonnes, **nouvelles lignes** → `concat`. **Nouvelles colonnes** venues d’une autre table, reliées par une clé → `merge`.',
   }, {
     title: 'Je veux ajouter la ville à chaque vente… → quelle jointure ?',
-    data: `# ventes
-   magasin_id  ventes
-0           1     120
-1           2      80
-2           4      95  # inconnu
-# magasins
-   magasin_id    ville
-0           1    Paris
-1           2     Lyon
-2           3   Berlin  # 0 vente`,
     headers: ['Je veux…', 'Code', 'Lignes obtenues', 'Comment on l’obtient'],
     rows: [
       ['seulement les ventes dont le magasin est **connu**', '`pd.merge(ventes, magasins, on="magasin_id")`', 'magasins `1`, `2`', '`how="inner"` (défaut) : clés présentes **des deux côtés**'],

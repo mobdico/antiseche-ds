@@ -23,15 +23,31 @@ Les cas à connaître :
 - \`df.groupby("ville")[["score"]].mean()\` → DataFrame indexé par ville.
 - \`.reset_index()\` ou \`groupby(..., as_index=False)\` → la clé **redevient une colonne**, l’index repart de 0.
 `,
-  syntax: `df["col"]                             # Series      .name = 'col'
-df[["col"]]                           # DataFrame   .columns = ['col']
-df.loc[0]                             # Series      index = noms des colonnes
-s.value_counts()                      # Series      index = valeurs, .name = 'count'
-df.isnull().sum()                     # Series      index = noms des colonnes, .name = None
-df.groupby("k")["x"].mean()           # Series      index = clés du groupby
-df.groupby("k")[["x"]].mean()         # DataFrame   index = clés du groupby
-df.groupby("k", as_index=False)["x"].mean()   # DataFrame, k reste une colonne
-resultat.reset_index()                # l'index redevient une colonne`,
+  data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7
+# Berlin : ventes pas encore remontées
+# primes : seulement pour 2 magasins
+primes = pd.Series([10, 20],
+                   index=["a", "z"])
+# a = Paris ; z n’existe pas dans df`,
+  syntax: `# une colonne → une Series
+df["ventes"]
+# une liste de colonnes → un DataFrame
+df[["ventes"]]
+# un chiffre par pays : Series,
+# les pays en index
+df.groupby("pays")["ventes"].mean()
+# l’index redevient une colonne
+(df.groupby("pays")["ventes"].mean()
+   .reset_index())
+# s’aligner sur les étiquettes
+df["ventes"] + primes`,
   useCase: 'Juste avant un `merge`, un graphique ou un export : savoir si la clé est dans l’index ou dans une colonne évite la moitié des erreurs.',
   pitfalls: [
     '`df.isnull().sum()` est une **Series** : `.columns` n’existe pas, les noms de colonnes sont dans l’**index**.',
@@ -47,13 +63,6 @@ resultat.reset_index()                # l'index redevient une colonne`,
   ],
   comparisons: [{
     title: 'Je veux réutiliser un résultat… → où est passée la clé ?',
-    data: `# df : un magasin par ligne
-    ville       pays  ventes  employes
-a   Paris     France   120.0        10
-b    Lyon     France    80.0         6
-c  Berlin  Allemagne     NaN         8
-d  Munich  Allemagne   150.0        12
-e  Madrid    Espagne    95.0         7`,
     headers: ['Je veux…', 'Code', 'Ce qu’on obtient', 'Comment on l’obtient'],
     rows: [
       ['la liste des pays, après les avoir comptés', '`vc = df["pays"].value_counts()` puis `vc.index`', '`["France", "Allemagne", "Espagne"]`', 'Series : les pays sont dans l’**index**, les nombres sont les valeurs ; `.name = "count"`'],
@@ -66,10 +75,6 @@ e  Madrid    Espagne    95.0         7`,
     conclusion: 'Ce qu’on **regroupe** ou **compte** part dans l’index ; ce qu’on **calcule** devient les valeurs. Avant un export, un graphique ou un `merge` : `reset_index()`.',
   }, {
     title: 'Je veux calculer entre deux colonnes ou deux résultats → l’alignement sur l’index',
-    data: `# primes : seulement pour 2 magasins
-primes = pd.Series([10, 20],
-                   index=["a", "z"])
-# a = Paris ; z n’existe pas dans df`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['les ventes par employé de chaque magasin', '`df["ventes"] / df["employes"]`', 'Paris `12.0`, Lyon `13.3`, Berlin `NaN`, Munich `12.5`, Madrid `13.6`', 'même index des deux côtés : chaque magasin est divisé par **ses** employés'],

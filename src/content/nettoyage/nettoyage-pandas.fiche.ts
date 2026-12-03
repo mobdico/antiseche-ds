@@ -151,12 +151,30 @@ export default defineFiche({
 - **Les valeurs manquantes** : \`DataFrame.dropna()\` supprime les lignes (\`axis=0\`) ou les colonnes (\`axis=1\`) contenant au moins une valeur manquante.
 `,
   useCase: 'Le premier quart d’heure sur un fichier brut : il ne s’ouvre pas, les colonnes ont des noms impossibles, les nombres sont du texte.',
-  syntax: `pd.read_csv(fichier, encoding="latin1")   # lire avec un encodage précis
-df.columns = nouvelles_colonnes          # renommer les colonnes
-df["col"].str.replace("a", "b")          # méthode string sur toute une colonne
-df["col"].astype(float)                  # convertir le type
-df["col"].map(dictionnaire)              # remplacer avec un dictionnaire
-df.dropna(axis=0)                        # supprimer les valeurs manquantes`,
+  data: `# produits.csv : enregistré en latin1
+# 1ʳᵉ ligne : "Café;12"
+# noms de colonnes avec des espaces :
+#   "  Nom Produit", "Prix Unitaire ",
+#   "Stock"
+# df["prix"] : du texte
+#   "12,50 €", "8 €", NaN, "15,00 €"
+# df["abonne"] : saisi à la main
+#   "oui", "non", "Oui", "non"`,
+  syntax: `# lire un fichier non UTF-8
+df = pd.read_csv("produits.csv",
+                 encoding="latin1")
+# des noms de colonnes propres
+df.columns = (df.columns.str.strip()
+              .str.lower()
+              .str.replace(" ", "_"))
+# un prix en texte → un nombre
+df["prix"] = (df["prix"]
+    .str.replace(" €", "")
+    .str.replace(",", ".")
+    .astype(float))
+# oui / non → True / False
+df["abonne"].str.lower().map(
+    {"oui": True, "non": False})`,
   simulator: {
     title: 'Simulateur — encodage du fichier',
     params: [

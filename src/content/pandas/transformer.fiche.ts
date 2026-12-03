@@ -129,12 +129,34 @@ export default defineFiche({
 - Le **format tidy**, obtenu avec \`pd.melt()\`, regroupe plusieurs colonnes dans une seule colonne \`variable\` et une seule colonne \`value\`, ce qui facilite l’agrégation et la visualisation.
 `,
   useCase: 'Convertir des unités, catégoriser des valeurs, calculer un indicateur par ligne ou par colonne, préparer des données pour Seaborn.',
-  syntax: `colonne.map(fonction)                  # élément par élément
-colonne.apply(fonction, x=valeur)      # avec un argument
-df[colonnes].map(fonction)             # plusieurs colonnes, élément par élément
-df.apply(fonction)                     # le long d'un axe (colonne par colonne)
-df.apply(fonction, axis=1)             # ligne par ligne
-pd.melt(df, id_vars=..., value_vars=...)   # format tidy`,
+  data: `notes = pd.DataFrame({
+    "eleve":    ["Ana", "Bob", "Chloé"],
+    "maths":    [12, 8, 17],
+    "physique": [15, 13, 9],
+})
+#    eleve  maths  physique
+# 0    Ana     12        15
+# 1    Bob      8        13
+# 2  Chloé     17         9
+def mention(n, seuil=10):
+    if n >= seuil:
+        return "admis"
+    return "ajourné"`,
+  syntax: `# le groupe de TD de chaque élève
+notes["eleve"].map({"Ana": "TD1",
+                    "Bob": "TD2"})
+# la mention de chaque note de maths
+notes["maths"].map(mention)
+# idem, avec un seuil à 12
+notes["maths"].apply(mention, seuil=12)
+# la meilleure note de chaque matière
+m = notes[["maths", "physique"]]
+m.apply(lambda col: col.max())
+# la moyenne de chaque élève
+notes.apply(lambda l: (l["maths"]
+     + l["physique"]) / 2, axis=1)
+# une mention dans chaque cellule
+m.map(mention)`,
   simulator: {
     title: 'Simulateur — map, apply, melt',
     params: [
@@ -156,29 +178,9 @@ pd.melt(df, id_vars=..., value_vars=...)   # format tidy`,
     simulate: (p) => sim(String(p.mode), String(p.axis), String(p.version)),
   },
   simulators: [labSim('map-apply', 'Laboratoire — map ou apply ? (exécuté par pandas)')],
-  mentalModel: {
-    code: `# table de correspondance
-notes["eleve"].map({"Ana": "TD1"})
-# une fonction, note par note
-notes["maths"].map(mention)
-# f reçoit chaque COLONNE
-notes[["maths", "physique"]].apply(f)
-# f reçoit chaque LIGNE
-notes.apply(f, axis=1)
-# f reçoit chaque CELLULE
-notes[["maths", "physique"]].map(mention)`,
-    note: 'Sur une **Series**, `map` et `apply` vont élément par élément ; seule `map` accepte une table de correspondance. Sur un **DataFrame**, `apply` travaille par colonne ou par ligne, `map` par cellule.',
-  },
   comparisons: [
     {
       title: 'Je veux transformer une colonne… → map ou apply ?',
-      data: `notes = pd.DataFrame({
-    "eleve":    ["Ana", "Bob", "Chloé"],
-    "maths":    [12, 8, 17],
-    "physique": [15, 13, 9],
-})
-def mention(n, seuil=10):
-    return "admis" if n >= seuil else "ajourné"`,
       headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
         ['affecter chaque élève à son groupe de TD', '`notes["eleve"].map({"Ana": "TD1", "Bob": "TD2"})`', '`TD1, TD2, NaN`', 'le dict sert de **table de correspondance** ; Chloé est absente → NaN'],
@@ -191,11 +193,6 @@ def mention(n, seuil=10):
     },
     {
       title: 'Je veux transformer tout un tableau… → apply (colonne / ligne) ou map (cellule) ?',
-      data: `# les mêmes notes
-   eleve  maths  physique
-0    Ana     12        15
-1    Bob      8        13
-2  Chloé     17         9`,
       headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
       rows: [
         ['l’écart entre la meilleure et la pire note de **chaque matière**', '`notes[["maths", "physique"]].apply(lambda col: col.max() - col.min())`', 'maths `9`, physique `6`', 'la fonction reçoit **une colonne entière** : maths = 17 − 8'],
@@ -234,7 +231,7 @@ C’est pourquoi \`s.map(str.upper)\` fonctionne (on passe la méthode, **sans**
     '`applymap()` : obsolète en pandas 2.1+, **supprimé en 3.0** → utiliser `DataFrame.map()`.',
     'Ces méthodes renvoient un **nouvel objet** : il faut le réaffecter (`df["col"] = df["col"].map(f)`).',
   ],
-  takeaways: [
+  takeaways: ['Sur une **Series**, `map` et `apply` vont élément par élément ; seule `map` accepte une table de correspondance. Sur un **DataFrame**, `apply` travaille par colonne ou par ligne, `map` par cellule.', 
     'map = élément par élément ; DataFrame.apply = colonne (ou ligne) entière.',
     '`axis=0` → par colonne, `axis=1` → par ligne.',
     '`melt` : large → long (tidy).',

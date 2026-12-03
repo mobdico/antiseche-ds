@@ -85,12 +85,28 @@ Un **DataFrame** est une structure à **deux dimensions**, comparable à une feu
 - \`df["colonne"]\` sélectionne une colonne sans passer par \`.loc[]\`, alors qu’une **ligne seule** exige toujours \`.loc[]\`.
 `,
   useCase: 'Premier contact avec un jeu de données : le charger, vérifier ses dimensions et ses types, puis en extraire des lignes ou des colonnes.',
-  syntax: `pd.read_csv("fichier.csv")      # charger un CSV
-df.shape                         # (lignes, colonnes)
-df.head(), df.tail()             # aperçu du début / de la fin
-df.dtypes, df.info()             # types des colonnes
-df.loc[ligne, colonne]           # sélection par étiquette
-serie.value_counts()             # compter les valeurs uniques`,
+  data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7`,
+  syntax: `# ouvrir le fichier
+df = pd.read_csv("magasins.csv")
+# combien de lignes, de colonnes ?
+df.shape                 # (5, 4)
+# les types de chaque colonne
+df.dtypes
+# une colonne : les ventes
+df["ventes"]
+# un magasin (une ligne) : Lyon
+df.loc["b"]
+# une valeur : les ventes de Lyon
+df.loc["b", "ventes"]    # 80.0
+# combien de magasins par pays
+df["pays"].value_counts()`,
   simulator: {
     title: 'Simulateur — sélectionner dans un DataFrame',
     params: [
@@ -129,6 +145,21 @@ serie.value_counts()             # compter les valeurs uniques`,
       };
     },
   },
+  comparisons: [{
+    title: 'Je veux explorer les magasins → quelle sélection ?',
+    headers: ['Je veux…', 'Code', 'Résultat (exécuté)', 'Comment on l’obtient'],
+    rows: [
+      ['la taille du fichier', '`df.shape`', '`(5, 4)`', '5 magasins (lignes), 4 colonnes'],
+      ['les 2 premiers magasins', '`df.head(2)`', 'Paris, Lyon', 'un aperçu, sans tout afficher'],
+      ['les ventes de tous les magasins', '`df["ventes"]`', 'une **Series** : `120, 80, NaN, 150, 95`', 'une colonne = 1 dimension'],
+      ['un tableau ville + ventes', '`df[["ville", "ventes"]]`', 'un **DataFrame** `(5, 2)`', 'une **liste** de colonnes → doubles crochets'],
+      ['la fiche du magasin b (Lyon)', '`df.loc["b"]`', 'une Series : `Lyon, France, 80.0, 6`', 'une ligne : son index = les noms de colonnes'],
+      ['les magasins b à d', '`df.loc["b":"d"]`', 'Lyon, Berlin, **Munich**', 'par étiquette, la fin est **incluse**'],
+      ['les ventes de Lyon', '`df.loc["b", "ventes"]`', '`80.0`', '[ligne, colonne] → une seule valeur'],
+      ['la ligne b, sans `.loc`', '`df["b"]`', '`KeyError: \'b\'`', '`df[...]` cherche une **colonne** « b »'],
+      ['le nombre de magasins par pays', '`df["pays"].value_counts()`', 'France `2`, Allemagne `2`, Espagne `1`', 'trié du plus fréquent au moins fréquent'],
+    ],
+  }],
   pitfalls: [
     '`df["b"]` cherche une **colonne** « b » → `KeyError`. Pour une ligne : `df.loc["b"]`.',
     '`df.loc["b":"d"]` **inclut** « d », alors que `liste[1:3]` exclut l’indice 3.',

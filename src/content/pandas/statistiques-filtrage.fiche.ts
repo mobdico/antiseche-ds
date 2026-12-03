@@ -159,12 +159,27 @@ export default defineFiche({
 - **\`np.nan\`** : pandas convertit automatiquement une colonne entière en **flottant** dès qu’elle contient au moins une valeur NaN.
 `,
   useCase: 'Résumer une colonne, isoler les lignes qui répondent à un critère, ou corriger des valeurs aberrantes uniquement sur ces lignes.',
-  syntax: `serie.describe()                          # statistiques descriptives
-serie.max(), serie.min()                  # minimum et maximum
-serie.value_counts().loc[valeur]          # compter une valeur précise
-df.loc[etiquette_ligne, etiquette_col] = valeur   # affecter une valeur
-df[df["colonne"] == valeur]               # indexation booléenne
-df["nouvelle_colonne"] = ...              # créer une colonne`,
+  data: `# df : un magasin par ligne
+# l’index (a, b, c…) = étiquettes
+    ville       pays  ventes  employes
+a   Paris     France   120.0        10
+b    Lyon     France    80.0         6
+c  Berlin  Allemagne     NaN         8
+d  Munich  Allemagne   150.0        12
+e  Madrid    Espagne    95.0         7
+# Berlin : ventes pas encore remontées`,
+  syntax: `# True/False par magasin
+masque = df["ventes"] > 100
+# garde les lignes True
+df[masque]
+# ET
+df[(df["pays"] == "France")
+   & (df["ventes"] > 100)]
+# OU
+df[(df["pays"] == "France")
+   | (df["ventes"] > 100)]
+# NON
+df[~(df["pays"] == "France")]`,
   simulator: {
     title: 'Simulateur — indexation booléenne',
     params: [
@@ -204,36 +219,13 @@ df["nouvelle_colonne"] = ...              # créer une colonne`,
     '`df[masque]` renvoie un **nouvel objet** : pour modifier `df`, utiliser `df.loc[masque, "col"] = valeur`.',
     '`describe()` n’affiche pas les mêmes statistiques sur du texte (count, unique, top, freq).',
   ],
-  takeaways: [
+  takeaways: ['`and`, `or`, `not` interrogent **un seul** booléen ; une Series en contient un par ligne, d’où l’erreur « truth value … is ambiguous ».', 
     'Pas de boucle : les opérations pandas sont **vectorisées**.',
     'Filtrer : `df[condition]` ; corriger : `df.loc[condition, "col"] = valeur`.',
     '`masque.sum()` = nombre de lignes qui vérifient la condition.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# True/False par magasin
-masque = df["ventes"] > 100
-# garde les lignes True
-df[masque]
-# ET
-df[(df["pays"] == "France")
-   & (df["ventes"] > 100)]
-# OU
-df[(df["pays"] == "France")
-   | (df["ventes"] > 100)]
-# NON
-df[~(df["pays"] == "France")]`,
-    note: '`and`, `or`, `not` interrogent **un seul** booléen ; une Series en contient un par ligne, d’où l’erreur « truth value … is ambiguous ».',
-  },
   comparisons: [{
     title: 'Je veux sélectionner des magasins… → quel filtre ?',
-    data: `# df : un magasin par ligne
-    ville       pays  ventes  employes
-a   Paris     France   120.0        10
-b    Lyon     France    80.0         6
-c  Berlin  Allemagne     NaN         8
-d  Munich  Allemagne   150.0        12
-e  Madrid    Espagne    95.0         7`,
     headers: ['Je veux…', 'Code', 'Magasins gardés', 'Comment on l’obtient'],
     rows: [
       ['les magasins français **qui font plus de 100**', '`df[(df["pays"] == "France") & (df["ventes"] > 100)]`', 'Paris', '`&` = les **deux** conditions vraies : Lyon (80) est éliminé'],
@@ -248,9 +240,6 @@ e  Madrid    Espagne    95.0         7`,
     conclusion: 'Dans un filtre pandas : **toujours** `&`, `|`, `~`, et chaque condition entre parenthèses.',
   }, {
     title: 'Je veux corriger ou étiqueter des valeurs sans supprimer de lignes → where, mask, clip, np.where',
-    data: `# la colonne df["ventes"]
-# Paris 120, Lyon 80, Berlin NaN,
-# Munich 150, Madrid 95`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['ne voir que les ventes qui atteignent l’objectif (100), les autres en blanc', '`df["ventes"].where(df["ventes"] >= 100)`', '`120, NaN, NaN, 150, NaN`', '`where` **garde** là où c’est True, met NaN ailleurs'],

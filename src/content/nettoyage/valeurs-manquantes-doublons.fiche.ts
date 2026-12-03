@@ -146,14 +146,35 @@ export default defineFiche({
 - Remplacer les valeurs manquantes par la moyenne d’une colonne (**l’imputation**) ne change pas la moyenne de cette colonne, mais **modifie la forme de sa distribution**.
 `,
   useCase: 'Décider, colonne par colonne, s’il faut supprimer, garder ou estimer les données manquantes, puis dédoublonner avant toute analyse.',
-  syntax: `df.isnull().sum()                     # valeurs manquantes par colonne
-df.notnull().sum()                    # valeurs présentes par colonne
-df.drop(colonnes, axis=1)             # supprimer des colonnes précises
-df.dropna(thresh=n, axis=1)           # supprimer selon un seuil
-df.dropna()                           # supprimer les lignes incomplètes
-df["col"].fillna(moyenne)             # imputation
-df.duplicated(["col1", "col2"])       # repérer les doublons
-df.drop_duplicates(["col1", "col2"])  # supprimer les doublons`,
+  data: `# df : inscriptions à un concours
+     nom   age  ville  note
+0    Ana  25.0  Paris   NaN
+1    Bob   NaN    NaN   NaN
+2  Chloé  41.0   Lyon  14.0
+3    Dan   NaN   Nice   NaN
+# note : épreuve pas encore passée
+
+# temps de réponse d’un serveur
+# (1 mesure par minute, 2 perdues)
+temps = pd.Series([10, np.nan, 14,
+                   np.nan, 12, 20])
+
+# d : résultats saisis à la main
+   nom  ville  score
+0  Ana  Paris     12
+1  Bob   Lyon     15
+2  Ana  Paris     12  # doublon
+3  Ana   Nice      9  # une autre Ana
+4  Bob   Lyon     18  # 2ᵉ essai`,
+  syntax: `# combien de trous PAR colonne
+df.isna().sum()
+# retirer les lignes sans âge
+df.dropna(subset=["age"])
+# boucher les trous
+df["ville"].fillna("inconnue")
+# combien de lignes en double
+df.duplicated().sum()
+df.drop_duplicates()     # les retirer`,
   simulator: {
     title: 'Simulateur — dropna, axis et thresh',
     params: [
@@ -190,33 +211,13 @@ df.drop_duplicates(["col1", "col2"])  # supprimer les doublons`,
     '`duplicated()` marque la **première** occurrence comme False : `sum()` compte les copies, pas les groupes.',
     '`dropna`, `fillna`, `drop_duplicates` renvoient un **nouvel objet** : penser à réaffecter.',
   ],
-  takeaways: [
+  takeaways: ['Ces méthodes renvoient un **nouveau** DataFrame : sans `df = …`, rien n’est modifié.', 
     'Toujours commencer par `df.isnull().sum()`.',
     '`axis=0` = lignes, `axis=1` = colonnes ; `thresh` = minimum de valeurs présentes.',
     'Imputation : même moyenne, distribution plus resserrée.',
   ],
-  mentalModel: {
-    title: 'La règle',
-    code: `# combien de trous PAR colonne
-df.isna().sum()
-# retirer les lignes sans âge
-df.dropna(subset=["age"])
-# boucher les trous
-df["ville"].fillna("inconnue")
-# combien de lignes en double
-df.duplicated().sum()
-df.drop_duplicates()     # les retirer`,
-    note: 'Ces méthodes renvoient un **nouveau** DataFrame : sans `df = …`, rien n’est modifié.',
-  },
   comparisons: [{
     title: 'Je veux traiter les valeurs manquantes… → diagnostiquer, retirer ou remplacer ?',
-    data: `# df : inscriptions à un concours
-     nom   age  ville  note
-0    Ana  25.0  Paris   NaN
-1    Bob   NaN    NaN   NaN
-2  Chloé  41.0   Lyon  14.0
-3    Dan   NaN   Nice   NaN
-# note : épreuve pas encore passée`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['savoir **combien** de trous il y a dans chaque colonne', '`df.isna().sum()`', 'nom `0`, age `2`, ville `1`, note `3`', '`isna()` met True sur chaque trou, `sum()` compte les True par colonne'],
@@ -232,11 +233,6 @@ df.drop_duplicates()     # les retirer`,
     conclusion: 'Toujours commencer par `df.isna().sum()` : c’est le compte des trous par colonne qui décide entre retirer, remplacer ou abandonner la colonne.',
   }, {
     title: 'Je veux boucher les trous d’une série temporelle → ffill, bfill ou interpolate ?',
-    data: `# temps de réponse d’un serveur
-# (1 mesure par minute)
-temps = pd.Series([10, np.nan, 14,
-                   np.nan, 12, 20])
-# 2 mesures perdues (capteur en panne)`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['reprendre la **dernière** mesure connue', '`temps.ffill()`', '`10, 10, 14, 14, 12, 20`', 'chaque trou reçoit la valeur **précédente** (*forward fill*)'],
@@ -246,13 +242,6 @@ temps = pd.Series([10, np.nan, 14,
     conclusion: '`fillna(method="ffill")` n’existe plus en pandas 3 : écrire `ffill()` / `bfill()` directement.',
   }, {
     title: 'Je veux repérer et retirer les doublons → duplicated et drop_duplicates',
-    data: `# d : résultats saisis à la main
-   nom  ville  score
-0  Ana  Paris     12
-1  Bob   Lyon     15
-2  Ana  Paris     12  # doublon
-3  Ana   Nice      9   # une autre Ana
-4  Bob   Lyon     18  # 2ᵉ essai`,
     headers: ['Je veux…', 'Code', 'Résultat', 'Comment on l’obtient'],
     rows: [
       ['savoir combien de lignes sont **saisies en double**', '`d.duplicated().sum()`', '`1`', 'la ligne 2 répète **toutes** les valeurs de la ligne 0'],
