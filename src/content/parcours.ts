@@ -12,7 +12,7 @@ export interface Module {
 
 export const modules: Module[] = [
   { id: 'intro-prog', course: 'Python pour la Data Science', title: 'Introduction à la programmation Python',
-    fiches: ['python-variables', 'python-types', 'python-listes'] },
+    fiches: ['python-variables', 'python-types', 'python-listes', 'python-tuples'] },
   { id: 'operateurs', course: 'Python pour la Data Science', title: 'Opérateurs et structures de données',
     fiches: ['python-boucles-for', 'python-conditions-if', 'python-conditions-multiples', 'python-dictionnaires'] },
   { id: 'fonctions', course: 'Python pour la Data Science', title: 'Les fonctions Python',

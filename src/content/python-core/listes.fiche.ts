@@ -114,6 +114,6 @@ c = copy.deepcopy(classe)
     '`maths = maths.sort()` → `maths` vaut `None`.',
   ],
   takeaways: ['Positions de 0 à `len − 1` ; −1 = dernier.', '`[début:fin]` : début inclus, fin exclue.', '`classe[ligne][colonne]`.', '`sorted()` = nouvelle liste ; `.sort()` = modifie.'],
-  related: ['python-boucles-for', 'python-variables'],
+  related: ['python-tuples', 'python-boucles-for', 'python-variables'],
   source: 'DataXp — Introduction à la programmation Python, chapitre 4 (sources/python-core/dataxp-les-listes-python.pdf)',
 });
