@@ -10,6 +10,7 @@ export default defineFiche({
     'len', 'str', 'sorted', 'sum', 'duck typing', 'RecursionError', "object of type 'int' has no len()", "has no len()", 'is not iterable',
     "'<' not supported between instances", 'maximum recursion depth exceeded'],
   summary: '`len(x)` appelle `x.__len__()` : la fonction universelle est la **prise**, la méthode dunder est la **fiche standard** que l’objet fournit.',
+  message: 'Les fonctions universelles appellent une **méthode dunder** de l’objet : `len(x)` → `x.__len__()`, `print(x)` → `x.__str__()`. En écrivant ces méthodes, une classe à soi se comporte **comme un type de Python** (duck typing : si la méthode existe, ça marche).',
   concept: `
 - Une méthode **dunder** (*double underscore*) a un nom réservé : \`__len__\`, \`__str__\`, \`__lt__\`… On ne l’appelle presque jamais soi-même : c’est une **fonction universelle** qui l’appelle.
 - \`len(x)\` appelle \`x.__len__()\`, \`str(x)\` appelle \`x.__str__()\`, \`a < b\` appelle \`a.__lt__(b)\`, \`a + b\` appelle \`a.__add__(b)\`.

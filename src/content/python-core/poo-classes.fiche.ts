@@ -10,6 +10,7 @@ export default defineFiche({
     'attribut de classe', "attribut d'instance", '__dict__', 'classmethod', '@classmethod', 'cls', 'constructeur alternatif', 'from_dict',
     'missing 1 required positional argument'],
   summary: 'Une **classe** est le modèle, une **instance** l’objet concret ; `self` est l’objet qui appelle. Ce qui est commun va dans la classe, ce qui est propre à chaque objet va dans `self`.',
+  message: 'Une **classe** est le **modèle**, une **instance** l’objet concret. Ce qui est **propre à chaque objet** va dans `self` (rempli par `__init__`), ce qui est **commun à tous** va dans la classe. `self`, c’est l’objet qui appelle la méthode.',
   concept: `
 - Une **classe** est le modèle (la fiche article) ; une **instance** est l’objet concret créé à partir de ce modèle (une palette réelle).
 - \`__init__\` remplit l’objet au moment de sa création : \`Palette("A-12-03", [...])\` crée l’objet, puis appelle \`__init__\` dessus.

@@ -9,6 +9,7 @@ export default defineFiche({
   keywords: ['tuple', '()', 'immuable', 'dépaquetage', 'unpacking', 'too many values to unpack', 'does not support item assignment',
     'clé composée', 'unhashable type', 'tuple à un élément', '("a",)', 'key=lambda', 'sorted', 'max', '_'],
   summary: 'Ranger les champs d’un même enregistrement (ville, code postal, ventes) dans un **tuple** : on le lit comme une liste, on ne le modifie pas, on le dépaquette, et il peut servir de **clé** de dictionnaire.',
+  message: 'Un **tuple** range les **champs fixes** d’un même enregistrement (ville, code postal, ventes) : on le lit comme une liste, on le **dépaquette** (`a, b, c = t`), mais on ne le **modifie pas** — ce qui lui permet d’être une **clé** de dictionnaire.',
   concept: `
 - Un **tuple** s’écrit entre parenthèses : \`("Paris", "75001", 120)\`. Comme une liste, il est **ordonné** et se lit par position (\`t[0]\`, \`t[-1]\`).
 - Il est **immuable** : une fois créé, on ne peut ni changer, ni ajouter, ni retirer un élément. Pour corriger, on en **recrée** un.

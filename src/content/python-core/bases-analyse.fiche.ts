@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['texte', 'dictionnaires', 'agregation'],
   keywords: ['f-string', 'formatage', 'dictionnaires', 'items', 'slicing', 'int()', 'table de fréquence', 'not in', '[:-1]', 'f-string', 'f"{variable}"', ':,.2f', 'séparateur de milliers', 'items()', 'for cle, valeur in d.items()', 'too many values to unpack'],
   summary: '**Formater** des nombres avec les f-strings et parcourir un dictionnaire avec `.items()`.',
+  message: 'Pour **présenter** un résultat, une **f-string** met la valeur dans le texte et la formate (`{x:,.2f}` : séparateur de milliers, 2 décimales). Pour parcourir un dictionnaire clé **et** valeur : `for k, v in d.items()`.',
   concept: `
 - Les **f-strings**, préfixées par \`f\`, insèrent des variables et des expressions dans une chaîne grâce aux accolades \`{}\`.
 - Le format **\`:,.2f\`** affiche un nombre avec une virgule comme séparateur de milliers et deux chiffres après la virgule.

@@ -103,6 +103,7 @@ export default defineFiche({
   tags: ['restructurer', 'manquantes'],
   keywords: ['merge', 'concat', 'jointure', 'combiner', 'pd.concat', 'pd.merge', 'axis', 'ignore_index', 'on', 'how', 'inner', 'left', 'right', 'outer', 'left_index', 'right_index', 'suffixes', '_x', '_y', 'join', 'empiler', 'index dupliqué'],
   summary: '**Empiler** des tables avec `pd.concat()` ou les **joindre** sur une clé avec `pd.merge()` — et choisir le bon type de jointure.',
+  message: 'Deux tables à réunir : **`concat`** les **empile** (alignement sur les noms de colonnes ou l’index), **`merge`** les **associe** sur une **clé** commune. Le type de jointure (`inner`, `left`, `right`, `outer`) décide des lignes gardées : vérifier `len()` après chaque jointure.',
   concept: `
 - Le **concat vertical** (\`axis=0\`) empile les DataFrames les uns sous les autres. Par défaut, il **conserve toutes les colonnes** des deux DataFrames et remplit les valeurs manquantes avec NaN.
 - Une jointure **inner** ne garde que les lignes dont la clé existe **dans les deux** DataFrames. Une jointure **left** garde **toutes les lignes du DataFrame de gauche**, même sans correspondance.

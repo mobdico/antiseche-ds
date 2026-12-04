@@ -103,6 +103,7 @@ export default defineFiche({
   keywords: ['str', 'regex', 'contains', 'extract', 'NaN', 'texte', '.str', 'str.contains', 'na=False', 'case=False', 'str.extract', 'str.extractall', 'regex', 'expression régulière', 'motif', 'pattern', '[0-9]', '\\d',
     'Cannot mask with non-boolean array containing NA / NaN values', 'AttributeError', "'float' object has no attribute", 'apply', 'merge', 'left_on', 'right_on'],
   summary: 'Les méthodes `.str` vectorisées, les expressions régulières avec `contains`, `extract`, `extractall`, et le piège des valeurs manquantes.',
+  message: 'Pour du texte en colonne, on passe par **`.str`** : la méthode s’applique à **chaque cellule** sans boucle et laisse passer les valeurs manquantes. Pour chercher un motif, une **regex** : `contains` pour filtrer, `extract` pour la **1ʳᵉ** correspondance, `extractall` pour **toutes**.',
   concept: `
 - Les **méthodes de chaînes vectorisées** de pandas, accessibles via l’attribut \`str\`, traitent chaque élément d’une colonne comme une chaîne de caractères sans conversion explicite, contrairement à \`apply()\`.
 - Une **expression régulière** (regex) est un motif de caractères utilisé pour rechercher ou extraire des sous-chaînes, par exemple \`[0-9]\` pour un chiffre ou \`[a-z]\` pour une lettre minuscule.

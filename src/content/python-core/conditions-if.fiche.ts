@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['controle', 'selection'],
   keywords: ['conditions', 'if', 'booléens', 'filtrer', 'indentation', 'if', '==', '!=', 'True', 'False', 'bool', 'IndentationError', 'filtrer', 'append', 'comparaison', 'Maybe you meant'],
   summary: 'Exécuter un bloc seulement si une condition est vraie, et combiner `for` + `if` + `append()` pour filtrer une liste.',
+  message: '`if` exécute un bloc **seulement si** la condition est vraie (`==` compare, `=` affecte). Avec une boucle, `for` + `if` + `append` **filtre** une liste : on ne garde que les éléments qui passent le test.',
   concept: `
 - L’instruction **\`if\`** exécute un bloc de code uniquement quand la condition qui la suit vaut **True**.
 - Les opérateurs **\`==\`** (égal) et **\`!=\`** (différent) comparent deux valeurs et renvoient un booléen.

@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['graphiques', 'distributions'],
   keywords: ['scatter', 'corrélation', 'pearson', 'matplotlib', 'plt.scatter', 'corr', 'df.corr()', 'Pearson', 'r', 'corrélation positive', 'corrélation négative', 'causalité', 'xticks rotation'],
   summary: 'Visualiser la relation entre deux variables avec `plt.scatter()` et la mesurer avec le **coefficient de Pearson**.',
+  message: 'Un **nuage de points** montre si deux colonnes bougent ensemble ; le **r de Pearson** le chiffre entre −1 et 1 : le **signe** donne le sens, la **distance à 0** la force. Mais corrélation n’est pas causalité, et une catégorie codée en nombres donne un signe **arbitraire**.',
   concept: `
 - **La corrélation** : une relation statistique entre deux colonnes, **positive** (elles augmentent ensemble) ou **négative** (l’une augmente quand l’autre diminue).
 - **Le coefficient de Pearson (r)** : une valeur entre **−1 et 1** qui mesure la force d’une corrélation, indépendamment de son signe.
@@ -36,6 +37,31 @@ df["humidite"].corr(df["locations"])
 # toutes les paires d’un coup
 df[["temp", "humidite", "vent",
     "locations"]].corr()`,
+  figures: [{
+    title: 'Voir, puis chiffrer une relation',
+    steps: [
+      {
+        title: 'Positive, négative, ou presque rien',
+        idea: 'Les points montent ensemble : r **proche de 1**. L’un monte quand l’autre descend : r **négatif**. Un nuage sans direction : r **proche de 0**.',
+        after: { src: 'viz/visu/n-trois-r.png', caption: 'temp 0,94 (forte, même sens) ; humidité −0,78 (forte, sens inverse) ; vent 0,14 (faible)' },
+        code: `for col in ["temp", "humidite", "vent"]:
+    r = df[col].corr(df["locations"])
+    plt.scatter(df[col], df["locations"])`,
+      },
+      {
+        title: 'Une catégorie codée en nombres : le signe ne veut rien dire',
+        idea: 'Coder la météo 1 = soleil … 3 = pluie donne r = −0,18 ; coder 1 = pluie … 3 = soleil donne **+0,18**. Mêmes données, signe inversé : c’est le **choix du code** qui décide, pas la météo. Comparer plutôt les moyennes par groupe.',
+        tags: ['Code 1', 'Code 2'],
+        before: { src: 'viz/visu/n-code-1.png', caption: 'soleil = 1, nuages = 2, pluie = 3 : r = −0,18' },
+        after: { src: 'viz/visu/n-code-2.png', caption: 'pluie = 1, nuages = 2, soleil = 3 : r = +0,18' },
+        code: `code = df["meteo"].map({"soleil": 1,
+         "nuages": 2, "pluie": 3})
+code.corr(df["locations"])   # -0.18
+# mieux : une moyenne par météo
+df.groupby("meteo")["locations"].mean()`,
+      },
+    ],
+  }],
   simulators: vizSims(['scatter', 'pearson']),
   pitfalls: ['r ≈ 0 ne veut pas dire « aucune relation » : seulement **aucune relation linéaire** (voir la parabole).', 'Corrélation ≠ causalité.', '`df.corr()` sur des colonnes de texte → erreur en pandas 2+ : `df.corr(numeric_only=True)`.'],
   takeaways: ['|r| proche de 1 = relation forte.', 'Signe = sens de la relation.', 'Toujours regarder le nuage, pas seulement r.'],

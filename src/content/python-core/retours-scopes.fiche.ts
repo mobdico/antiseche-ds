@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['fonctions', 'references', 'erreurs'],
   keywords: ['fonctions', 'tuple', 'dépaquetage', 'scope', 'local', 'global', 'tuple', 'return a, b', 'dépaquetage', 'unpacking', 'too many values to unpack', "'tuple' object does not support item assignment", 'scope', 'portée', 'local', 'global', 'UnboundLocalError', 'NameError'],
   summary: 'Renvoyer plusieurs valeurs (un **tuple**), les dépaqueter, et comprendre la **portée** locale ou globale des variables.',
+  message: '`return a, b` renvoie **un tuple**, qu’on dépaquette en `x, y = f()`. Une variable **affectée dans** une fonction est **locale** : elle n’existe que là ; une fonction peut **lire** une variable globale, mais pas la modifier sans le dire.',
   concept: `
 - Une fonction peut retourner **plusieurs valeurs** séparées par des virgules dans le \`return\`, ce qui crée automatiquement un **tuple**.
 - Un **tuple** ressemble à une liste, mais il est **immuable** : on ne peut pas modifier ses éléments après création.

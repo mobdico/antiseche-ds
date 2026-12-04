@@ -106,6 +106,7 @@ export default defineFiche({
   tags: ['selection', 'references'],
   keywords: ['masque', 'indexation booléenne', 'nan', 'vue', 'copie', 'genfromtxt', 'np.genfromtxt', 'delimiter', 'skip_header', 'nan', 'masque', 'mask', 'tableau[masque]', 'tableau[masque] = valeur', '>', '<', '==', '!=', 'vue', 'copie', '.copy()', '.base', 'view'],
   summary: 'Filtrer et modifier un ndarray avec un **masque booléen**, et savoir quand on obtient une **vue** ou une **copie**.',
+  message: 'Une **comparaison** sur un tableau donne un **masque** de True / False : `a[masque]` **filtre**, `a[masque] = v` **corrige**. Attention : une tranche (`a[:, 2]`) est une **vue** — la modifier modifie l’original ; un masque donne une **copie**.',
   concept: `
 - Un **masque booléen** est un tableau de True et False créé avec un opérateur de comparaison (\`>\`, \`<\`, \`==\`, \`!=\`), utilisé pour **filtrer** ou **assigner** des valeurs dans un ndarray.
 - L’indexation booléenne fonctionne aussi bien en 1D qu’en 2D, en combinant le masque avec une sélection de colonnes (\`tableau[masque, 5:9]\`).

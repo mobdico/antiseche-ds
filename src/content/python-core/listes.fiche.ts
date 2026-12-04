@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['selection', 'references'],
   keywords: ['listes', 'indexation', 'slicing', 'liste de listes', 'list', '[]', 'len', 'index', 'indexation négative', '[-1]', 'slicing', '[m:n]', '[::-1]', 'IndexError', 'list index out of range', 'double indexation', 'sort', 'sorted', 'append', 'extend', 'copy', 'deepcopy', 'key=', 'reverse=True', 'index'],
   summary: 'Sur une classe de 4 élèves : lire un élève par sa **position**, extraire une **tranche**, lire une note dans un tableau (liste de listes), trier, ajouter, copier.',
+  message: 'Une liste est une **collection ordonnée** : on lit un élément par sa **position** (de 0 à len − 1, −1 = le dernier), une **tranche** avec `[début:fin]` (fin exclue), une case d’un tableau avec `t[ligne][colonne]`. `sorted()` renvoie une nouvelle liste ; `.sort()` modifie l’originale.',
   concept: `
 - Une **liste** est une collection **ordonnée** d’éléments, définie entre crochets \`[]\` et séparée par des virgules.
 - L’indexation **commence à 0** : le premier élément est à l’index 0, le deuxième à l’index 1, etc.

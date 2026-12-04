@@ -9,6 +9,7 @@ export default defineFiche({
   keywords: ['composition', 'a un', 'délégation', 'agrégation', 'valeur par défaut mutable', 'colis=[]', 'None', 'abstraction', 'classe abstraite',
     'ABC', 'abc', 'abstractmethod', '@abstractmethod', '__abstractmethods__', 'contrat', 'interface', "Can't instantiate abstract class"],
   summary: '**Composition** (« a un ») : une palette a des colis, on passe des objets à un autre objet. **Abstraction** : une classe abstraite est un contrat que les enfants doivent remplir.',
+  message: '**Composition** = « **a un** » : un objet en **contient** d’autres (une palette a des colis) et leur délègue le travail. Une **classe abstraite** (`ABC` + `@abstractmethod`) est un **contrat** : un enfant qui ne fournit pas les méthodes promises ne peut pas être créé.',
   concept: `
 - **Composition** : on crée les classes séparément, puis on **passe des objets à un autre objet**. Le lien se fait à l’exécution : la classe \`Palette\` ne mentionne jamais \`Colis\`.
 - **Délégation** : la palette demande son poids à chaque colis (\`c.poids\`) au lieu de le calculer elle-même.

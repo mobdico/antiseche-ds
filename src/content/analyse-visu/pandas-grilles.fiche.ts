@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['graphiques', 'lisibilite'],
   keywords: ['pandas plot', 'subplot', 'small multiples', 'figsize', 'serie.plot.hist', 'plot.bar', 'plot.barh', 'plot.line', 'df.plot.scatter', 'plt.subplot', 'nrows', 'ncols', 'index', 'plt.figure', 'figsize', 'small multiple', 'xlim', 'ylim'],
   summary: 'Tracer directement depuis une Series ou un DataFrame, et comparer des groupes avec une **grille de graphiques**.',
+  message: 'pandas trace **directement** depuis une colonne (`serie.plot.hist()`, `df.plot.scatter()`) ; pour **comparer des groupes**, on fait une **grille** de petits graphiques identiques (`plt.subplot`) qui partagent les **mêmes échelles** — sinon la comparaison est fausse.',
   concept: `
 - Les **méthodes de tracé de pandas** (\`Series.plot.hist()\`, \`.bar()\`, \`.barh()\`, \`.line()\`) génèrent des graphiques Matplotlib directement, sans \`plt.hist()\` ni \`plt.bar()\`.
 - Une **grille de graphiques** (*small multiples*) : des graphiques similaires partageant les **mêmes échelles**, pour faciliter la comparaison.
@@ -40,6 +41,33 @@ for i, s in enumerate(["hiver",
     sous = df[df["saison"] == s]
     plt.scatter(sous["temp"],
                 sous["locations"])`,
+  figures: [{
+    title: 'D’un seul graphique à une grille comparable',
+    steps: [
+      {
+        title: 'Un graphique par groupe : la grille',
+        idea: 'Tous les jours dans un seul nuage : on voit la tendance, mais pas la différence entre saisons. Une **grille 1 × 3** (une saison par case) montre chaque groupe séparément.',
+        before: { src: 'viz/visu/g-un-seul.png', caption: 'un seul nuage : les saisons sont mélangées' },
+        after: { src: 'viz/visu/g-grille-libre.png', caption: '`plt.subplot(1, 3, i + 1)` : une saison par case' },
+        code: `plt.figure(figsize=(9, 3))
+for i, s in enumerate(["hiver",
+                "printemps", "été"]):
+    plt.subplot(1, 3, i + 1)
+    sous = df[df["saison"] == s]
+    plt.scatter(sous["temp"],
+                sous["locations"])`,
+      },
+      {
+        title: 'Mêmes échelles, sinon on compare mal',
+        idea: 'Chaque case choisit ses propres axes : le printemps (571 à 772 locations) **semble** aussi bas que l’hiver. Avec les **mêmes limites** partout, on voit que le printemps est nettement au-dessus.',
+        before: { src: 'viz/visu/g-grille-libre.png', caption: 'axes différents : le printemps semble comparable' },
+        after: { src: 'viz/visu/g-grille-commune.png', caption: 'mêmes `xlim` / `ylim` : le printemps est au-dessus' },
+        code: `    # dans la boucle, pour chaque case :
+    plt.xlim(8, 27)
+    plt.ylim(200, 800)`,
+      },
+    ],
+  }],
   simulators: vizSims(['pandas-plot', 'subplot']),
   pitfalls: ['`plt.subplot` compte à partir de **1**, pas de 0.', 'Sans échelles communes (`xlim`, `ylim`), une grille compare mal : des écarts semblent grands ou petits à tort.', 'Appeler `plt.figure(figsize=...)` **avant** les `subplot`.'],
   takeaways: ['`serie.plot.<type>()`.', 'subplot(lignes, colonnes, index à partir de 1).', 'Mêmes échelles pour comparer.'],

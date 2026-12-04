@@ -8,6 +8,7 @@ export default labFiche('formes', {
   keywords: ['Series', 'DataFrame', 'index', '.index', 'name', '.name', 'columns', '.columns', 'index.name', 'value_counts', 'isnull().sum()', 'groupby',
     'reset_index', 'as_index', 'alignement', 'étiquettes', 'AttributeError', "'Series' object has no attribute 'columns'", "'DataFrame' object has no attribute 'name'", 'forme du résultat'],
   summary: 'Avant d’enchaîner, savoir ce qu’on obtient : **Series ou DataFrame**, ce qu’il y a dans **l’index**, et s’il y a un **`.name`** ou des **`.columns`**.',
+  message: 'Avant d’enchaîner une opération, savoir **ce qu’on a dans les mains** : une **Series** (1 colonne, un `.name`) ou un **DataFrame** (des `.columns`), et ce que contient **l’index** — souvent ce qu’on vient de calculer (groupby, value_counts).',
   concept: `
 **Dans pandas, tout passe par les étiquettes** : l’index (le nom des lignes) et les noms de colonnes. On sélectionne par étiquette (\`.loc\`, \`df["col"]\`), les calculs entre Series s’**alignent** sur les étiquettes, et la plupart des opérations **fabriquent un nouvel index** à partir de ce qu’elles calculent. Seul \`.iloc\` raisonne en positions.
 

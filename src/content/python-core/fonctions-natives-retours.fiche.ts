@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['fonctions', 'erreurs'],
   keywords: ['fonctions', 'arguments par défaut', 'return', 'del', 'natives', 'valeur par défaut', 'paramètre optionnel', 'del', 'écraser', 'sum', "'int' object is not callable", 'positional argument follows keyword argument', 'return multiple'],
   summary: 'Ne pas écraser une fonction native, rendre un paramètre optionnel avec une **valeur par défaut**, et comprendre qu’une fonction s’arrête au **premier return**.',
+  message: 'Ne jamais nommer une variable comme une **fonction native** (`sum`, `max`, `list`…) : on l’écrase. Une **valeur par défaut** (`param=10`) rend un paramètre **optionnel**, et une fonction s’arrête au **premier `return`** exécuté.',
   concept: `
 - Une **fonction native** (\`sum()\`, \`min()\`, \`max()\`…) peut être **écrasée** si tu définis une fonction ou une variable du même nom.
 - Un **argument par défaut** se définit avec \`parametre=valeur\` dans la signature, et devient **optionnel** à l’appel.

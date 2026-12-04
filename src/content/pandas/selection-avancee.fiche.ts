@@ -190,6 +190,7 @@ export default defineFiche({
     'The truth value of a Series is ambiguous', 'ValueError', 'TypeError', "Cannot perform 'rand_'", 'bad operand type for unary ~',
     'Length of values does not match length of index', 'alignement d’index', 'NaN', 'nouvelle colonne'],
   summary: '`.loc` (étiquette) vs `.iloc` (position), combiner des conditions avec `&`, `|`, `~`, et l’alignement d’index.',
+  message: '**`.loc`** sélectionne par **étiquette** (fin incluse), **`.iloc`** par **position** (fin exclue) — et après un tri ou un filtre les deux ne coïncident plus. Pour combiner des conditions : `&`, `|`, `~`, **toujours entre parenthèses**.',
   concept: `
 - **\`loc[]\` vs \`iloc[]\`** : \`loc[]\` sélectionne par **étiquette**, \`iloc[]\` par **position entière**, en commençant à 0.
 - **Opérateurs booléens pandas** : \`&\`, \`|\`, \`~\` remplacent \`and\`, \`or\` et \`not\` sur les Series, et **chaque comparaison combinée doit être entourée de parenthèses**.

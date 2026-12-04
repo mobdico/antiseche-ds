@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['dictionnaires', 'erreurs'],
   keywords: ['dictionnaires', 'dict', 'clés', 'hashable', 'dict', '{}', 'clé', 'valeur', 'KeyError', 'get', 'hashable', 'unhashable type', 'hash', 'True 1', 'clé dupliquée'],
   summary: 'Stocker des **paires clé → valeur**, lire, ajouter et modifier par clé, et savoir quelles clés sont autorisées.',
+  message: 'Un dictionnaire range des **paires clé → valeur** : on lit, ajoute ou modifie **par clé**, jamais par position. `d.get(clé, 0)` lit sans planter, et `d[k] = d.get(k, 0) + 1` **compte** les occurrences (une table de fréquences).',
   concept: `
 - Un **dictionnaire** est une collection de paires **clé-valeur**, créée avec des accolades \`{}\` et la syntaxe \`clé: valeur\`.
 - On accède à une valeur avec \`dictionnaire['clé']\`, comme l’indexation des listes mais avec une **clé** au lieu d’un index numérique.

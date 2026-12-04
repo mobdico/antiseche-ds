@@ -217,6 +217,8 @@ export interface FigStep {
   idea: string;
   before?: FigImage;
   after: FigImage;
+  /** étiquettes à la place de « Avant » / « Après » (deux exemples comparés, sans ordre) */
+  tags?: [string, string];
   /** le code qui fait passer de « avant » à « après » */
   code?: string;
 }

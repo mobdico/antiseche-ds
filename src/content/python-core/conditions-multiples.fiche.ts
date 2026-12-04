@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['controle', 'erreurs'],
   keywords: ['conditions', 'and', 'or', 'elif', 'else', 'erreur logique', 'and', 'or', 'not', 'parenthèses', '>', '<', '>=', '<=', 'else', 'elif', 'erreur logique', 'priorité and or'],
   summary: 'Combiner des conditions avec `and` / `or`, contrôler la logique avec des parenthèses, enchaîner `if` / `elif` / `else`.',
+  message: '`and` : **toutes** les conditions vraies ; `or` : **au moins une** ; des **parenthèses** dès qu’on les mélange. `if / elif / else` choisit **une seule** branche : la première vraie gagne, donc on va du cas **le plus restrictif** au plus large.',
   concept: `
 - **\`and\`** : True uniquement si **toutes** les conditions sont True. Dès qu’une seule est False, tout est False.
 - **\`or\`** : True dès qu’**au moins une** condition est True. False seulement si toutes sont False.

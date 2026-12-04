@@ -100,15 +100,15 @@ export function FicheView({ fiche, theme, resolve, isFavorite, onToggleFavorite,
               <li key={i} className="fig-step">
                 <h3><span className="fig-num">{i + 1}</span> {inline(st.title)}</h3>
                 <p className="fig-idea">{inline(st.idea)}</p>
-                <div className={`fig-pair ${st.before ? '' : 'single'}`}>
+                <div className={`fig-pair ${st.before ? '' : 'single'} ${st.tags ? 'neutral' : ''}`}>
                   {st.before && (
                     <figure className="fig-before">
-                      <figcaption><span className="fig-tag">Avant</span> {inline(st.before.caption)}</figcaption>
+                      <figcaption><span className="fig-tag">{st.tags?.[0] ?? 'Avant'}</span> {inline(st.before.caption)}</figcaption>
                       <img src={st.before.src} alt={plain(st.before.caption)} loading="lazy" />
                     </figure>
                   )}
                   <figure className="fig-after">
-                    <figcaption><span className="fig-tag">{st.before ? 'Après' : 'Exemple'}</span> {inline(st.after.caption)}</figcaption>
+                    <figcaption><span className="fig-tag">{st.tags?.[1] ?? (st.before ? 'Après' : 'Exemple')}</span> {inline(st.after.caption)}</figcaption>
                     <img src={st.after.src} alt={plain(st.after.caption)} loading="lazy" />
                   </figure>
                 </div>

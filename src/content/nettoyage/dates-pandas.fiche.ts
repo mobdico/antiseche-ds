@@ -9,6 +9,7 @@ export default defineFiche({
     'dt.days', 'dt.to_period', 'to_period', 'resample', 'Timedelta', 'pd.Timedelta', 'DateOffset', 'pd.DateOffset', 'dt.strftime', 'between', 'datetime64',
     'Can only use .dt accessor with datetimelike values', "doesn't match format"],
   summary: 'Convertir une colonne de texte en dates avec `pd.to_datetime`, puis répondre aux questions métier : par mois, depuis combien de jours, quelle échéance.',
+  message: 'Une date lue dans un CSV est du **texte** : on la convertit **une fois** avec `pd.to_datetime(col, format=…, errors="coerce")`, en donnant toujours le `format`. Ensuite seulement, `.dt` donne l’année, le mois, les écarts en jours.',
   concept: `
 - Une colonne lue depuis un CSV contient des dates **en texte** (dtype \`object\`, ou \`str\` en pandas ≥ 3.0). On ne peut ni trier correctement, ni calculer, ni utiliser \`.dt\`.
 - \`pd.to_datetime(col, format="%d/%m/%Y")\` convertit **toute la colonne** en \`datetime64\`.

@@ -138,6 +138,7 @@ export default defineFiche({
   tags: ['manquantes', 'axis', 'distributions'],
   keywords: ['NaN', 'dropna', 'fillna', 'imputation', 'doublons', 'axis', 'isnull', 'isna', 'notnull', 'sum', 'drop', 'dropna', 'thresh', 'axis=0', 'axis=1', 'fillna', 'mean', 'median', 'imputation', 'duplicated', 'drop_duplicates', 'subset', 'None', 'NaN'],
   summary: 'Compter, supprimer (`dropna`, `thresh`) ou remplacer (`fillna`) les valeurs manquantes, et éliminer les doublons.',
+  message: 'D’abord **compter** (`isnull().sum()`), puis décider pour chaque colonne : **supprimer** (`dropna`, avec `thresh` pour fixer un minimum de valeurs présentes) ou **remplacer** (`fillna`). Remplacer par la moyenne garde la moyenne mais **resserre** la distribution. Les doublons : `duplicated` / `drop_duplicates`.',
   concept: `
 - Les valeurs manquantes sont généralement représentées par **NaN** ou **None** dans un DataFrame pandas.
 - \`df.isnull().sum()\` compte le nombre de valeurs manquantes **par colonne**.

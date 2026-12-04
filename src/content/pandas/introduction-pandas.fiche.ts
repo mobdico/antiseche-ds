@@ -76,6 +76,7 @@ export default defineFiche({
   tags: ['selection', 'types', 'versions'],
   keywords: ['dataframe', 'series', 'loc', 'sélection', 'bases', 'read_csv', 'shape', 'head', 'tail', 'dtypes', 'info', 'value_counts', 'KeyError', 'object', 'étiquette', 'label', 'tranche', 'slice'],
   summary: 'Charger, inspecter un DataFrame et sélectionner par **étiquette** avec `df["col"]` et `.loc[]`.',
+  message: 'Un **DataFrame** est un tableau (lignes × colonnes) dont chaque colonne est une **Series**. On l’inspecte (`head`, `shape`, `info`) avant tout, puis on sélectionne par **étiquette** : `df["col"]` pour une colonne, `.loc[lignes, colonnes]` pour le reste — borne de fin **incluse**.',
   concept: `
 Un **DataFrame** est une structure à **deux dimensions**, comparable à une feuille de calcul. Une **Series** n’a qu’**une dimension** : chaque colonne d’un DataFrame est en réalité une Series.
 

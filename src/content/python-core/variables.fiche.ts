@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['references', 'erreurs'],
   keywords: ['variables', 'affectation', 'références', 'mutabilité', 'NameError', '=', '+=', '-=', '*=', '/=', '**=', 'snake_case', 'NameError', 'name is not defined', 'nommage', 'mot réservé', 'référence', 'id', 'immuable', 'mutable'],
   summary: 'Créer et mettre à jour des variables, les nommer correctement, et comprendre qu’une variable est un **nom qui pointe vers un objet**.',
+  message: 'Une variable est une **étiquette** posée sur une valeur : `=` **range** la valeur sous ce nom (de droite à gauche), et réaffecter **déplace** l’étiquette. Utiliser un nom jamais défini → `NameError`.',
   concept: `
 - Une **variable** est un emplacement en mémoire identifié par un nom, qui stocke une valeur. Plus précisément en Python : un **nom** qui **référence** un objet (voir les flèches du simulateur).
 - Le signe \`=\` est l’**opérateur d’affectation** : il stocke la valeur de droite dans la variable de gauche.

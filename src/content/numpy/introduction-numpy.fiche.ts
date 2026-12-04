@@ -135,6 +135,7 @@ export default defineFiche({
   keywords: ['ndarray', 'shape', 'axis', 'vectorisation', 'broadcasting', 'vue', 'np.array', 'shape', 'ndim', 'dtype', 'sum', 'mean', 'max', 'axis=0', 'axis=1', 'np.mean', 'méthode', 'fonction', 'broadcast',
     'operands could not be broadcast together with shapes', 'ValueError', 'vue', 'copie', 'copy', 'base', 'fancy indexing', 'tranche', 'slicing'],
   summary: 'Le **ndarray**, sélectionner lignes et colonnes, agréger le long d’un **axe**, et calculer sans boucle (vectorisation, broadcasting).',
+  message: 'Le **ndarray** calcule sur **toutes les valeurs d’un coup** (vectorisation), sans boucle, et étend une valeur seule à tout le tableau (broadcasting). On sélectionne avec `a[lignes, colonnes]`, et `axis` désigne la dimension qui **disparaît** du résultat.',
   concept: `
 - Un **ndarray** (*n-dimensional array*) est la structure de données centrale de NumPy. Il peut avoir une ou plusieurs dimensions.
 - La **vectorisation** consiste à remplacer une boucle \`for\` par une opération appliquée simultanément à toutes les valeurs d’un tableau, ce qui la rend beaucoup plus rapide.

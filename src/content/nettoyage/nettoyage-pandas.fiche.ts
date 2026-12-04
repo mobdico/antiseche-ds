@@ -142,6 +142,7 @@ export default defineFiche({
   keywords: ['encodage', 'colonnes', 'astype', 'map', 'str', 'dropna', 'types', 'read_csv', 'encoding', 'latin1', 'utf-8', 'windows-1252', 'UnicodeDecodeError', 'mojibake', 'Ã©', 'df.columns', 'str.strip', 'str.lower', 'str.replace',
     'astype', 'could not convert string to float', 'ValueError', 'map', 'dictionnaire', 'dropna', 'KeyError'],
   summary: 'Lire un fichier brut au bon **encodage**, normaliser les **noms de colonnes**, **convertir** du texte en nombres et **remplacer** des valeurs.',
+  message: 'Nettoyer, c’est rendre la table **utilisable** : la lire au bon **encodage**, normaliser les **noms de colonnes**, transformer le texte en **nombres** (`.str` puis `astype`) et **remplacer** les valeurs avec `map` — sans oublier que ce qui manque au dictionnaire devient NaN.',
   concept: `
 - **L’encodage** : un fichier CSV doit être décodé avec le bon format (\`utf-8\`, \`latin1\`, \`windows-1252\`) pour que pandas lise correctement les caractères spéciaux.
 - **Le nettoyage des noms de colonnes** : normaliser en minuscules, sans espaces ni caractères spéciaux avec \`str.strip()\`, \`str.replace()\` et \`str.lower()\`, rend les colonnes plus faciles à manipuler.

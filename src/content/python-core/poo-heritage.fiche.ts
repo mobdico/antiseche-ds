@@ -9,6 +9,7 @@ export default defineFiche({
   keywords: ['héritage', 'hériter', 'classe parente', 'classe enfant', 'sous-classe', 'super', 'super().__init__', 'redéfinir', 'override', 'surcharger',
     'polymorphisme', 'MRO', '__mro__', 'isinstance', 'issubclass', 'est un', 'duck typing', 'ouvert fermé', 'has no attribute'],
   summary: 'L’enfant récupère tout ce qu’a le parent, puis ajoute ou redéfinit ce qui le distingue (**« est un »**). Le **polymorphisme** : le même appel, un comportement propre à chaque classe.',
+  message: '**Héritage** = « **est un** » : l’enfant reçoit tout du parent (`super().__init__` d’abord), puis **ajoute** ou **redéfinit** ce qui le distingue. **Polymorphisme** : le même appel (`f.etiquette()`) donne le comportement propre à chaque classe, sans `if` sur le type.',
   concept: `
 - **Héritage** (« est un ») : \`class PaletteFrigo(Palette)\` — une palette frigo **est une** palette. Elle récupère toutes les méthodes du parent.
 - \`super().__init__(...)\` laisse le **parent remplir sa part**, avec le **même \`self\`**. Ensuite l’enfant ajoute ses propres données.

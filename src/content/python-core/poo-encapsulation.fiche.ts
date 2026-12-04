@@ -9,6 +9,7 @@ export default defineFiche({
   keywords: ['encapsulation', 'property', '@property', 'setter', '@x.setter', 'getter', '_qte', 'attribut protégé', 'underscore', 'validation',
     'contrôle', 'ValueError', 'raise', 'lecture seule', "can't set attribute", 'has no setter'],
   summary: '`@property` et `@nom.setter` forment un **guichet** : chaque lecture ou écriture passe par un contrôle, invisible pour l’utilisateur. La vraie valeur est rangée dans `_nom`.',
+  message: '`@property` et `@nom.setter` font passer **chaque lecture et écriture** d’un attribut par un **contrôle**, sans changer la syntaxe pour l’utilisateur (`s.qte = 5`). La vraie valeur est rangée dans `self._nom`.',
   concept: `
 - Une **property** ressemble à un attribut (\`s.qte\`, \`s.qte = 5\`) mais exécute une méthode : le **getter** à la lecture, le **setter** à l’écriture.
 - Le guichet est **rangé dans la classe** ; la vraie valeur est dans le tiroir de l’objet, sous un autre nom : \`_qte\`.

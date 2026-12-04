@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['controle', 'types'],
   keywords: ['boucles', 'for', 'accumulateur', 'append', 'csv', 'for', 'in', 'itération', 'indentation', 'somme', 'accumulateur', 'append', 'open', 'reader', 'csv', 'float', 'sum', 'len', 'moyenne', 'IndentationError', 'unsupported operand type'],
   summary: 'Répéter un bloc pour chaque élément d’une liste, accumuler un total, construire une liste avec `append()`.',
+  message: 'Une boucle `for` répète le **même bloc indenté** pour chaque élément. Le schéma de base : **initialiser avant** la boucle (`total = 0`, `res = []`), **accumuler dedans** (`+=`, `append`), **utiliser après**.',
   concept: `
 - La boucle **\`for\`** répète un bloc de code pour **chaque élément** d’une liste, indispensable pour traiter de grands jeux de données.
 - Le **corps** de la boucle (le code indenté de **4 espaces**) s’exécute une fois par élément. Chaque exécution s’appelle une **itération**.

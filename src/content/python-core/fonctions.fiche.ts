@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['fonctions'],
   keywords: ['callable', '__call__', 'appelable', "object is not callable", 'instance callable', 'fonctions', 'def', 'return', 'paramètre', 'argument', 'def', 'return', 'None', 'paramètre', 'argument', 'len', 'sum', 'min', 'max', 'fonction intégrée', "'return' outside function"],
   summary: 'Définir une fonction avec `def`, lui passer des **arguments**, récupérer son résultat avec `return`.',
+  message: 'Une fonction **range un calcul sous un nom** pour le réutiliser : `def` la définit avec des **paramètres**, l’appel lui passe des **arguments**, et `return` **renvoie** le résultat (alors que `print` ne fait que l’afficher ; sans `return`, on récupère `None`).',
   concept: `
 - Une **fonction** prend une entrée, la traite, et retourne un résultat. Les fonctions intégrées comme \`len()\`, \`sum()\`, \`min()\` et \`max()\` sont prêtes à l’emploi.
 - On crée une fonction avec **\`def\`**, suivi du nom, des parenthèses contenant les **paramètres**, et de deux-points. Le corps est **indenté de 4 espaces**.

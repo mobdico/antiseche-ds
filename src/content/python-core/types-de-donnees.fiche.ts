@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['types', 'texte'],
   keywords: ['types', 'int', 'float', 'str', 'conversion', 'chaînes', 'type', 'int()', 'float()', 'round()', 'str()', 'bool()', 'concaténation', '+', 'f-string', 'échapper', '\\', 'triple guillemets', 'TypeError', 'can only concatenate str', 'ValueError', 'invalid literal for int()'],
   summary: 'Distinguer `int`, `float`, `str` et `bool`, convertir de l’un à l’autre, et construire des chaînes.',
+  message: 'Chaque valeur a un **type** : `int` (entier), `float` (décimal), `str` (texte), `bool` (vrai / faux). Le type décide de ce qu’on peut faire : `"3" + 4` plante, on **convertit** d’abord (`int("3")`, `str(4)`) ; `type()` dit ce qu’on a.',
   concept: `
 - Python distingue les **entiers** (\`int\`) des **décimaux** (\`float\`). Le type détermine comment la valeur est stockée et quelles opérations sont possibles.
 - \`int()\`, \`float()\` et \`round()\` convertissent un nombre : \`int()\` **tronque** la partie décimale, \`round()\` **arrondit** au plus proche.

@@ -8,6 +8,7 @@ export default defineFiche({
   tags: ['temps', 'types'],
   keywords: ['datetime', 'dates', 'strptime', 'strftime', 'timedelta', 'datetime', 'import datetime as dt', 'strptime', 'strftime', '%d', '%m', '%Y', '%B', '%A', '%H', '%M', 'timedelta', 'durée', 'does not match format', 'unconverted data remains', 'total_seconds'],
   summary: 'Créer des dates, convertir **chaîne ↔ date** avec `strptime` / `strftime`, et calculer des **durées** avec `timedelta`.',
+  message: 'Une date en texte se **lit** avec `strptime` (p = parse) et une date s’**écrit** en texte avec `strftime` (f = format), avec les mêmes codes (`%d/%m/%Y`). Soustraire deux dates donne un **`timedelta`**, une durée qu’on peut aussi ajouter à une date.',
   concept: `
 - Le module **\`datetime\`** fournit les classes \`datetime.datetime\` (date et heure), \`datetime.time\` (heure seule) et \`datetime.timedelta\` (durée).
 - **\`strptime\`** (avec un **p**, comme *parse*) convertit une **chaîne en datetime**. **\`strftime\`** (avec un **f**, comme *format*) fait l’inverse.

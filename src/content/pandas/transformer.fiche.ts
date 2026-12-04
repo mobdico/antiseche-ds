@@ -123,6 +123,7 @@ export default defineFiche({
   tags: ['fonctions', 'restructurer', 'axis', 'versions'],
   keywords: ['map', 'apply', 'melt', 'tidy', 'axis', 'transformation', 'Series.map', 'Series.apply', 'DataFrame.map', 'DataFrame.apply', 'applymap', 'axis=0', 'axis=1', 'pd.melt', 'id_vars', 'value_vars', 'format long', 'format large', 'kwargs', "unexpected keyword argument"],
   summary: 'Appliquer une fonction **élément par élément** (`map`, `apply`), **le long d’un axe** (`DataFrame.apply`), ou restructurer en format tidy (`melt`).',
+  message: 'Pour transformer **chaque valeur** : `map` (dictionnaire ou fonction) ou `apply` sur une Series. Pour calculer **par colonne ou par ligne** : `DataFrame.apply` avec `axis`. Pour passer d’un tableau **large** à un tableau **long** (tidy) : `melt`.',
   concept: `
 - \`Series.map()\` et \`Series.apply()\` appliquent une fonction **élément par élément** à une colonne, mais seule \`apply()\` peut transmettre des **arguments supplémentaires** à la fonction. ⚠️ *Mise à jour pandas ≥ 3.0 : \`map()\` les accepte aussi.*
 - \`DataFrame.map()\` applique une fonction élément par élément à **plusieurs colonnes** à la fois, alors que \`DataFrame.apply()\` applique une fonction **le long d’un axe** : une colonne (ou une ligne) entière à la fois.

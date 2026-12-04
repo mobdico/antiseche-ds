@@ -659,6 +659,7 @@ details.nav-notions[open] .chev { transform: rotate(90deg); }
 .fig-tag { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
 .fig-before .fig-tag { background: #fde2e1; color: #a1251f; }
 .fig-after .fig-tag { background: #dff3e4; color: #1d6b35; }
+.fig-pair.neutral .fig-tag { background: #e3e9fb; color: #2a3f8f; }
 .fig-step .code { margin-top: 10px; }
 @media (max-width: 720px) {
   .fig-pair { grid-template-columns: 1fr; }
