@@ -63,6 +63,13 @@ export function FicheView({ fiche, theme, resolve, isFavorite, onToggleFavorite,
         </div>
       </header>
 
+      {fiche.message && (
+        <section className="panel fiche-message">
+          <h2 className="label">Le message</h2>
+          <p>{inline(fiche.message)}</p>
+        </section>
+      )}
+
       {fiche.data && (
         <section className="panel fiche-data">
           <div className="panel-head"><h2 className="label">Les données de la fiche</h2><CopyButton text={fiche.data} /></div>
@@ -83,6 +90,34 @@ export function FicheView({ fiche, theme, resolve, isFavorite, onToggleFavorite,
           </div>
         )}
       </section>
+
+      {fiche.figures?.map((set, k) => (
+        <section key={k} className="panel fig-set">
+          <h2 className="cmp-title"><span className="label">La démarche</span> {inline(set.title)}</h2>
+          {set.intro && <p className="fig-intro">{inline(set.intro)}</p>}
+          <ol className="fig-steps">
+            {set.steps.map((st, i) => (
+              <li key={i} className="fig-step">
+                <h3><span className="fig-num">{i + 1}</span> {inline(st.title)}</h3>
+                <p className="fig-idea">{inline(st.idea)}</p>
+                <div className={`fig-pair ${st.before ? '' : 'single'}`}>
+                  {st.before && (
+                    <figure className="fig-before">
+                      <figcaption><span className="fig-tag">Avant</span> {inline(st.before.caption)}</figcaption>
+                      <img src={st.before.src} alt={plain(st.before.caption)} loading="lazy" />
+                    </figure>
+                  )}
+                  <figure className="fig-after">
+                    <figcaption><span className="fig-tag">{st.before ? 'Après' : 'Exemple'}</span> {inline(st.after.caption)}</figcaption>
+                    <img src={st.after.src} alt={plain(st.after.caption)} loading="lazy" />
+                  </figure>
+                </div>
+                {st.code && <Code code={st.code} />}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
 
       {(fiche.mentalModel || !!fiche.comparisons?.length) && (
         <section className="compare-zone">

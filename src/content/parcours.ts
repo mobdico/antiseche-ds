@@ -26,7 +26,7 @@ export const modules: Module[] = [
   { id: 'visualisation', course: 'Analyse et visualisation de données', title: 'Introduction à la visualisation de données',
     fiches: ['visu-courbes', 'visu-nuages', 'visu-barres-histogrammes', 'visu-pandas-grilles', 'visu-seaborn'] },
   { id: 'storytelling', course: 'Analyse et visualisation de données', title: 'Storytelling et design de l’information',
-    fiches: ['story-audience', 'story-changement', 'story-style'] },
+    fiches: ['story-audience', 'story-changement', 'story-gestalt', 'story-style'] },
   { id: 'nettoyage', course: 'Nettoyage de données', title: 'Nettoyage et analyse de données avec Python',
     fiches: ['pandas-agregation', 'pandas-combiner', 'pandas-transformer', 'nettoyage-chaines', 'nettoyage-valeurs-manquantes', 'nettoyage-dates'] },
 ];

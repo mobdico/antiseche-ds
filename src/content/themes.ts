@@ -138,6 +138,8 @@ export const themes: Theme[] = [
         '**Épurer** : retirer bordures, grilles et légendes inutiles ; écrire les valeurs directement sur le graphique.',
         '**Guider le regard** : tout en gris, une seule chose en couleur — ce que l’on veut faire voir.',
         '**Penser au public** : un graphique familier (barres, courbes) se lit sans effort.',
+        '**Regrouper** (Gestalt) : l’œil groupe ce qui est proche, semblable, entouré ou relié — et le trait (connexion) l’emporte sur le reste.',
+        '**La démarche** : réfléchir (qui, quel message) → graphique familier → effacer l’encre non-donnée → effacer l’encre redondante → guider le regard → titre = message.',
       ],
       auTravail: [
         'Transformer un graphique d’exploration en graphique de **présentation** pour un comité, un client, un rapport.',

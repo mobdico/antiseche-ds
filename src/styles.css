@@ -638,3 +638,29 @@ details.nav-notions[open] .chev { transform: rotate(90deg); }
 
 /* code sur plusieurs lignes dans un tableau : garder l’indentation */
 .cmp code { white-space: pre-wrap; }
+
+/* ---------- le message du cours, en une phrase */
+.fiche-message { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+.fiche-message p { margin: 6px 0 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; color: var(--text); }
+
+/* ---------- démarches illustrées : avant / après */
+.fig-intro { color: var(--muted); margin: 4px 0 12px; }
+.fig-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.fig-step { border-top: 1px solid var(--border); padding-top: 14px; }
+.fig-step:first-child { border-top: 0; padding-top: 4px; }
+.fig-step h3 { margin: 0 0 4px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.fig-num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .8rem; flex: none; }
+.fig-idea { margin: 0 0 10px; line-height: 1.5; }
+.fig-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.fig-pair.single { grid-template-columns: minmax(0, 520px); }
+.fig-pair figure { margin: 0; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.fig-pair figcaption { font-size: .85rem; color: #333; margin-bottom: 6px; line-height: 1.35; }
+.fig-pair img { width: 100%; height: auto; display: block; }
+.fig-tag { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+.fig-before .fig-tag { background: #fde2e1; color: #a1251f; }
+.fig-after .fig-tag { background: #dff3e4; color: #1d6b35; }
+.fig-step .code { margin-top: 10px; }
+@media (max-width: 720px) {
+  .fig-pair { grid-template-columns: 1fr; }
+  .fig-step .code { font-size: 11px; }
+}

@@ -176,6 +176,10 @@ export interface Fiche {
   /** mots-clés de recherche supplémentaires : noms de fonctions, messages d'erreur... */
   keywords?: string[];
   summary: string; // une phrase
+  /** le message du cours en une phrase : ce qu’il faut se rappeler en un instant */
+  message?: string;
+  /** démarches illustrées : chaque étape montre le graphique avant / après */
+  figures?: FigureSet[];
   /** Le concept, en markdown léger (paragraphes, listes "- ", `code`, **gras**) */
   concept: string;
   /** syntaxe de référence (code Python) ; avec `data`, c’est « L’essentiel » : l’exemple métier commenté */
@@ -200,6 +204,27 @@ export interface Fiche {
   source?: string; // ex. "Fiche PDF — Pandas 1, p.3"
   /** version minimale du contrat de données — réservé aux migrations futures */
   schema?: 1;
+}
+
+export interface FigImage {
+  src: string; // chemin publié, ex. "viz/story/a1-brut.png"
+  caption: string;
+}
+
+export interface FigStep {
+  title: string;
+  /** la règle de l’étape, en une ou deux phrases (markdown léger) */
+  idea: string;
+  before?: FigImage;
+  after: FigImage;
+  /** le code qui fait passer de « avant » à « après » */
+  code?: string;
+}
+
+export interface FigureSet {
+  title: string;
+  intro?: string;
+  steps: FigStep[];
 }
 
 export interface Comparison {
