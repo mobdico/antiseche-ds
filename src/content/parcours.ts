@@ -12,13 +12,13 @@ export interface Module {
 
 export const modules: Module[] = [
   { id: 'intro-prog', course: 'Python pour la Data Science', title: 'Introduction à la programmation Python',
-    fiches: ['python-variables', 'python-types', 'python-listes', 'python-tuples'] },
+    fiches: ['python-programmer', 'python-variables', 'python-types', 'python-listes', 'python-tuples'] },
   { id: 'operateurs', course: 'Python pour la Data Science', title: 'Opérateurs et structures de données',
-    fiches: ['python-boucles-for', 'python-conditions-if', 'python-conditions-multiples', 'python-dictionnaires'] },
+    fiches: ['python-boucles-for', 'python-conditions-if', 'python-conditions-multiples', 'python-dictionnaires', 'python-tables-frequences'] },
   { id: 'fonctions', course: 'Python pour la Data Science', title: 'Les fonctions Python',
     fiches: ['python-fonctions', 'python-arguments', 'python-fonctions-natives', 'python-scopes'] },
   { id: 'manipuler', course: 'Python pour la Data Science', title: 'Manipuler et analyser des données en Python',
-    fiches: ['python-bases-analyse', 'python-dates'] },
+    fiches: ['python-nettoyage-texte', 'python-bases-analyse', 'python-dates'] },
   { id: 'poo', course: 'Python pour la Data Science', title: 'Programmation orientée objet (récap personnel)',
     fiches: ['python-poo-classes', 'python-poo-dunder', 'python-poo-encapsulation', 'python-poo-heritage', 'python-poo-composition'] },
   { id: 'numpy-pandas', course: 'Analyse et visualisation de données', title: 'Introduction à NumPy et pandas',
